@@ -53,10 +53,10 @@
 
 /* ABd H C <- Arduino Board, ICSP-6P Header, CNumber */
 /* D13 3 6 */#define PIN_PGM_MSCK PIN_VCP_TXD
-/* D12 4 5 */#define PIN_PGM_MISO PIN_VCP_RXD
+/* D12 4 5 */#define PIN_PGM_MOSI PIN_VCP_RXD
 /* GND 6 4 */
 /* VCC 2 3 (IOREF,VTG) */
-/* D11 1 2 */#define PIN_PGM_MOSI PIN_PGM_TDAT
+/* D11 1 2 */#define PIN_PGM_MISO PIN_PGM_TDAT
 /* RST 5 1 */#define PIN_PGM_MRST PIN_PGM_TRST
 
 /* These I/O ports must belong to the same port group. */
@@ -110,10 +110,10 @@ namespace ISP {
 
   size_t read_fuse_byte (void) {
     /* Send FUSE read command. */
-    spi_transaction(&packet.out.isp.data[1]);
+    spi_transaction(&packet.out.data[1]);
 
     /* Read and return the value at the specified position. */
-    packet.in.isp.data[0] = _res[packet.out.isp.data[0] - 1];
+    packet.in.isp.data[0] = _res[packet.out.data[0] - 1];
     packet.in.isp.data[1] = 0;
     return 2;
   }
@@ -121,7 +121,7 @@ namespace ISP {
   size_t read_memories (void) {
     size_t  _addr   = _base_addr;
     size_t  _length = bswap16(packet.out.isp.wValue);
-    uint8_t _type   = packet.out.isp.data[2];
+    uint8_t _type   = packet.out.data[2];
     D1PRINTF(" M=$%04X, L=%d, T=$%02X\r\n", _addr, _length, _type);
     for (size_t _index = 0; _index < _length; _index++) {
       _ser[0] = _type;
@@ -139,7 +139,7 @@ namespace ISP {
   size_t read_flash (void) {
     size_t  _addr   = _base_addr;
     size_t  _length = bswap16(packet.out.isp.wValue);
-    uint8_t _type   = packet.out.isp.data[2];
+    uint8_t _type   = packet.out.data[2];
     D1PRINTF(" M=$%04X, L=%d, T=$%02X\r\n", _addr << 1, _length, _type);
     for (size_t _index = 0; _index < _length;) {
       _ser[0] = _type;
@@ -159,15 +159,15 @@ namespace ISP {
 
   size_t chip_erase (void) {
     /* Send chip erase command. */
-    spi_transaction(&packet.out.isp.data[2]);
-    uint16_t _delay = packet.out.isp.data[1];
+    spi_transaction(&packet.out.data[2]);
+    uint16_t _delay = packet.out.data[1];
     if (_delay < 9) _delay = 9;
     Timeout::delay_rtc_millis(_delay);
     return 1;
   }
 
   void write_busy (uint8_t _type, uint8_t _delay, uint8_t _verify) {
-    uint8_t _read   = packet.out.isp.data[6];  /* RR */
+    uint8_t _read   = packet.out.data[6];  /* RR */
     if (bit_is_set(_type, 6)) {
       /* BSY/RDY poling */
       _ser[0] = 0xF0;
@@ -200,11 +200,11 @@ namespace ISP {
     /* lenBE|tp|ms|WW|FF|RR|     |words...    */
     size_t  _addr     = _base_addr;
     size_t  _length   = bswap16(packet.out.isp.wValue);
-    uint8_t _type     = packet.out.isp.data[2]; /* tp */
-    uint8_t _delay    = packet.out.isp.data[3]; /* ms */
-    uint8_t _page_set = packet.out.isp.data[4]; /* WW */
-    uint8_t _commit   = packet.out.isp.data[5]; /* FF */
-    uint8_t _verify   = packet.out.isp.data[8]; /* P2 */
+    uint8_t _type     = packet.out.data[2]; /* tp */
+    uint8_t _delay    = packet.out.data[3]; /* ms */
+    uint8_t _page_set = packet.out.data[4]; /* WW */
+    uint8_t _commit   = packet.out.data[5]; /* FF */
+    uint8_t _verify   = packet.out.data[8]; /* P2 */
     uint8_t _mask     = (_length >> 1) - 1;
     if (_delay < 5) _delay = 5;
     D1PRINTF(" M=$%04X, L=%d\r\n", _addr, _length);
@@ -212,12 +212,12 @@ namespace ISP {
       _ser[0] = _page_set;
       _ser[1] = 0;
       _ser[2] = _CAPS16(_addr)->bytes[0] & _mask;
-      _ser[3] = packet.out.isp.data[_index++];
+      _ser[3] = packet.out.data[_index++];
       spi_transaction(_ser);
       _ser[0] = _page_set | 0x08;
       _ser[1] = _CAPS16(_addr)->bytes[1];
       _ser[2] = _CAPS16(_addr)->bytes[0] & _mask;
-      _ser[3] = packet.out.isp.data[_index++];
+      _ser[3] = packet.out.data[_index++];
       spi_transaction(_ser);
       _addr += 1;
     }
@@ -239,11 +239,11 @@ namespace ISP {
     /* lenBE|tp|ms|WW|FF|RR|P1|P2|bytes...    */
     size_t  _addr     = _base_addr;
     size_t  _length   = bswap16(packet.out.isp.wValue);
-    uint8_t _type     = packet.out.isp.data[2]; /* tp */
-    uint8_t _delay    = packet.out.isp.data[3]; /* ms */
-    uint8_t _page_set = packet.out.isp.data[4]; /* WW */
-    uint8_t _commit   = packet.out.isp.data[5]; /* FF */
-    uint8_t _verify   = packet.out.isp.data[8]; /* P2 */
+    uint8_t _type     = packet.out.data[2]; /* tp */
+    uint8_t _delay    = packet.out.data[3]; /* ms */
+    uint8_t _page_set = packet.out.data[4]; /* WW */
+    uint8_t _commit   = packet.out.data[5]; /* FF */
+    uint8_t _verify   = packet.out.data[8]; /* P2 */
     uint8_t _mask     = _length - 1;
     D1PRINTF(" M=$%04X, L=%d\r\n", _addr, _length);
     if (bit_is_set(_type, 0)) {
@@ -253,7 +253,7 @@ namespace ISP {
         _ser[0] = _page_set;
         _ser[1] = 0;
         _ser[2] = _CAPS16(_addr)->bytes[0] & _mask;
-        _ser[3] = packet.out.isp.data[_index++];
+        _ser[3] = packet.out.data[_index++];
         spi_transaction(_ser);
         _addr += 1;
       }
@@ -272,7 +272,7 @@ namespace ISP {
         _ser[0] = _page_set;
         _ser[1] = _CAPS16(_addr)->bytes[1];
         _ser[2] = _CAPS16(_addr)->bytes[0];
-        _ser[3] = packet.out.isp.data[_index++];
+        _ser[3] = packet.out.data[_index++];
         spi_transaction(_ser);
         _addr += 1;
         write_busy(_type, _delay, _verify);
@@ -283,7 +283,7 @@ namespace ISP {
 
   size_t write_fuse_byte (void) {
     /* Send FUSE write command. */
-    spi_transaction(&packet.out.isp.data[0]);
+    spi_transaction(&packet.out.data[0]);
     return 1;
   }
 
@@ -330,10 +330,10 @@ namespace ISP {
       SYS::delay_20ms();
 
       /* Programming start command. */
-      spi_transaction(&packet.out.isp.data[7]);
+      spi_transaction(&packet.out.data[7]);
 
       /* Verification after reading. */
-      if (_res[packet.out.isp.data[6] - 1] == packet.out.isp.data[5]) {
+      if (_res[packet.out.data[6] - 1] == packet.out.data[5]) {
         PGCONF = PGCONF_PGIA_bm | PGCONF_PROG_bm;
         D1PRINTF(" PGM OK\r\n");
         return 1;
@@ -400,7 +400,7 @@ namespace ISP {
   #if !defined(NDEBUG) && defined(DEBUG)
     D1PRINTF(" L=%d\r\n  ", _length);
     if (_length)
-      D1PRINTHEX(&packet.out.isp.data, _length, ':', 16, "\r\n  ");
+      D1PRINTHEX(&packet.out.data, _length, ':', 16, "\r\n  ");
     else
       D1PRINTF("\r\n");
   #endif
@@ -409,7 +409,7 @@ namespace ISP {
       sign_on();
       if (_length >= 11) {
         _pgm_retry = 4;
-        _rspsize = Timeout::command(&connect, &timeout_fallback, packet.out.isp.data[0]);
+        _rspsize = Timeout::command(&connect, &timeout_fallback, packet.out.data[0]);
         /* If STATUS_CMD_FAILED is returned here,
            CMD3_START_DW_DEBUG will be sent next. */
       }

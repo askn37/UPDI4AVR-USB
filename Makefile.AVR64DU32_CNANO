@@ -11,8 +11,8 @@ MF := $(MAKEFILE_LIST)
 
 # Additional environment variables can be specified here.
 
-BUILD_OPT1 = --build-property "build.buildopt=-DNDEBUG=1 -DHAL_PROFILE=\"HAL/AVRDU_CNANO.h\""
-BUILD_OPT2 = --build-property "build.buildopt=-DDEBUG=1  -DHAL_PROFILE=\"HAL/AVRDU_CNANO.h\""
+BUILD_OPT1 = --clean --warnings all --build-path build --build-property "build.buildopt=-DNDEBUG=1 -DHAL_PROFILE=\"HAL/AVRDU_CNANO.h\""
+BUILD_OPT2 = --clean --warnings all --build-path build --build-property "build.buildopt=-DDEBUG=1  -DHAL_PROFILE=\"HAL/AVRDU_CNANO.h\""
 
 ### arduino-cli @1.0.x is required. ###
 
@@ -40,7 +40,6 @@ JOINING = -j .text -j .data -j --set-section-flags
 ### Make rule ###
 
 all:
-	$(MAKE) -f $(MF) clean
 	$(MAKE) -f $(MF) hex/updi4avr-usb/$(TARGET1).hex
 	$(MAKE) -f $(MF) hex/updi4avr-usb/$(TARGET2).hex
 	$(MAKE) -f $(MF) clean
@@ -52,12 +51,12 @@ hex/updi4avr-usb/$(TARGET)%.hex: build/$(TARGET)%.ino.elf
 	ls -la hex/updi4avr-usb/$(TARGET)$*.*
 
 build/$(TARGET1).ino.elf: src/$(SRCS:.cpp=.o) src/$(SRCS:.c=.o)
-	$(ACLIPATH)arduino-cli compile $(FQBN) $(BUILD_OPT1) $(SDKURL) --build-path build
+	$(ACLIPATH)arduino-cli compile $(FQBN) $(BUILD_OPT1) $(SDKURL)
 	@mv -f build/$(SOURCE).ino.elf build/$(TARGET1).ino.elf
 	@mv -f build/$(SOURCE).ino.*.lst build/$(TARGET1).ino.lst
 
 build/$(TARGET2).ino.elf: src/$(SRCS:.cpp=.o) src/$(SRCS:.c=.o)
-	$(ACLIPATH)arduino-cli compile $(FQBN) $(BUILD_OPT2) $(SDKURL) --build-path build
+	$(ACLIPATH)arduino-cli compile $(FQBN) $(BUILD_OPT2) $(SDKURL)
 	@mv -f build/$(SOURCE).ino.elf build/$(TARGET2).ino.elf
 	@mv -f build/$(SOURCE).ino.*.lst build/$(TARGET2).ino.lst
 

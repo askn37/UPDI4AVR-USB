@@ -228,16 +228,8 @@ typedef struct {
       uint8_t  cmd;
       union {
         uint8_t data[534];
-        struct {  /* SCOPE=UPDI,CMD=21,23:CMD3_READ,WRITE_MEMORY */
-          uint8_t  reserve2;
-          uint8_t  bMType;
-          uint32_t dwAddr;
-          uint32_t dwLength;
-          uint8_t  reserve3;
-          uint8_t  memData[513];  /* WRITE_MEMORY */
-        };
         struct {  /* SCOPE=GEN,CMD=1,2:CMD3_GET,SET_PARAMETER */
-          uint8_t  reserve4;
+          uint8_t  reserve2;
           uint8_t  section;
           uint8_t  index;
           uint8_t  length;
@@ -245,6 +237,14 @@ typedef struct {
             uint16_t wValue;
             uint8_t  setData[255]; /* SET_PARAMETER */
           };
+        };
+        struct {  /* SCOPE=UPDI,CMD=21,23:CMD3_READ,WRITE_MEMORY */
+          uint8_t  reserve3;
+          uint8_t  bMType;
+          uint32_t dwAddr;
+          uint32_t dwLength;
+          uint8_t  reserve4;
+          uint8_t  memData[513];  /* WRITE_MEMORY */
         };
         struct {  /* CMD3_ERASE_MEMORY */
           uint8_t  reserve5;
@@ -270,7 +270,6 @@ typedef struct {
           } write;
         } tpi;
         union {   /* SCOPE=ISP */
-          uint8_t data[534];
           uint32_t dwValue;
           uint16_t wValue;
         } isp;
@@ -471,9 +470,9 @@ extern "C" {
 
     /* JTAG packet payload */
     extern JTAG_Packet_t packet;
+    extern size_t  _packet_offset;
     extern size_t  _packet_length;
     extern uint8_t _packet_fragment;
-    extern uint8_t _packet_chunks;
     extern uint8_t _packet_endfrag;
 
     /* JTAG parameter */

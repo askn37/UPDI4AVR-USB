@@ -59,6 +59,7 @@ namespace JTAG {
     EVSYS_SWEVENTA = EVSYS_SWEVENTA_CH2_gc;
     D1PRINTF("DAP=%02X:%02X\r\n", _cmd, _sub);
     USB::ep_dpi_pending();
+    EP_MEM.dap_data[1] = 0x00;      /* EDBG_RSP_OK */
 
     /*** EDBG Payload ***/
     /*
@@ -72,44 +73,25 @@ namespace JTAG {
       uint8_t _endf = _sub & 0x0F;
       uint8_t _frag = _sub >> 4;
       uint8_t _size = EP_MEM.dap_data[3];
-      size_t  _ofst = (_frag - 1) * (EDBG_BUFFSIZE);
-      if (_endf > DAP_COUNT) {
-        /* Only a maximum of 540 bytes : 9 fragment records is accepted. */
-        D1PRINTF("<EDBG_FAIL>\r\n");
-        EP_MEM.dap_data[1] = 0x00;  /* EDBG_RSP_FAIL */
-      }
-      else {
-        /* Detect the first chunk. */
-        if (_frag == 1) _packet_chunks = 0;
-        ++_packet_chunks;
-        memcpy(&packet.rawData[_ofst], &EP_MEM.dap_data[4], _size);
-        EP_MEM.dap_data[1] = 0x01;  /* EDBG_RSP_OK */
+      if (_frag == 1) _packet_offset = 0; /* Detect the first chunk. */
+      if ((_packet_offset + _size) <= sizeof(packet.rawData) ) {
         D3PRINTHEX(&EP_MEM.dap_data, _size + 4, ':');
+        memcpy(&packet.rawData[_packet_offset], &EP_MEM.dap_data[4], _size);
+        _packet_offset += _size;
         if (_endf == _frag) {       /* end of defragment */
-          _packet_length = _ofst + _size;
           D2PRINTF(" SQ=%03X:%03X\r\n <", packet.out.sequence, _packet_length);
           D2PRINTHEX(&packet, _packet_length, ':', 16, "\r\n <");
-          if (_packet_chunks == _endf) {
-            /* True if an EDBG Payload is received. */
-            _packet_endfrag = 0;
-            _result = true;
-          }
-          else {
-            /* A missing chunk is detected, so an error is returned. */
-            D1PRINTF("<EDBG_FAIL>\r\n");
-            EP_MEM.dap_data[1] = 0x00;  /* EDBG_RSP_FAIL */
-          }
+          _packet_length = _packet_offset;
+          /* True if an EDBG Payload is received. */
+          EP_MEM.dap_data[1] = 0x01;  /* EDBG_RSP_COMP */
+          _packet_endfrag = 0;
+          _result = true;
         }
       }
     }
     else if (_cmd == 0x81) {        /* DAP_EDBG_VENDOR_AVR_RSP */
       EP_MEM.dap_data[2] = 0;       /* Always zero */
-      if (_packet_endfrag == 0) {
-        D1PRINTF("<EDBG_EMPTY>\r\n");
-        EP_MEM.dap_data[1] = 0;
-        EP_MEM.dap_data[3] = 0;
-      }
-      else {
+      if (_packet_endfrag != 0) {
         memcpy(&EP_MEM.dap_data[4], &packet.in.token + (_packet_fragment * EDBG_BUFFSIZE), EDBG_BUFFSIZE);
         EP_MEM.dap_data[1] = ((++_packet_fragment) << 4) | _packet_endfrag;
         EP_MEM.dap_data[3] = _packet_fragment == _packet_endfrag ? _packet_length : EDBG_BUFFSIZE;
@@ -203,8 +185,8 @@ namespace JTAG {
           memcpy_P(&packet.in.data[0], &jtag_physical[_index & 7], _length);
         }
       }
-      packet.in.res = 0x184;        /* RSP3_DATA */
-      _rspsize = _length + 1;
+      packet.in.res = 0x284;        /* RSP3_DATA */
+      _rspsize = _length + 2;
     }
     else if (_cmd == 0x10) {        /* CMD3_SIGN_ON */
       D1PRINTF(" GEN_SIGN_ON\r\n");
@@ -216,9 +198,9 @@ namespace JTAG {
       _jtag_arch = 0;
       _jtag_vpow = 1;
       _xclk = ISP_CLK;
-      packet.in.res = 0x80;         /* RSP3_OK */
       memcpy_P(&packet.in.data, jtag_sign_on, sizeof(jtag_sign_on));
       _rspsize = sizeof(jtag_sign_on);
+      packet.in.res = 0x80;         /* RSP3_OK */
     }
     else if (_cmd == 0x11) {        /* CMD3_SIGN_OFF */
       D1PRINTF(" GEN_SIGN_OFF\r\n");
@@ -403,14 +385,14 @@ namespace JTAG {
       if (_section == 0) {          /* SET_GET_CTXT_CONFIG */
         if (_index == 0) {          /* PARM3_ARCH */
           D1PRINTF(" GET_ARCH=%02X\r\n", _jtag_arch);
-          packet.in.data[0] = _jtag_arch;
+          packet.in.wValue = _jtag_arch;
         }
       }
       else if (_section == 1) {     /* SET_GET_CTXT_PHYSICAL */
         if (_index == 0) {          /* PARM3_CONNECTION */
           /* This is a stub that is called but not used. */
           D1PRINTF(" CONNECTION=%02X\r\n", _jtag_conn);
-          packet.in.data[0] = _jtag_conn;
+          packet.in.wValue = _jtag_conn;
         }
         else if (_index == 0x31) {  /* PARM3_CLK_XMEGA_PDI */
           /* `-B <num>khz` : "khz" units are required. */
@@ -418,8 +400,8 @@ namespace JTAG {
           packet.in.wValue = _xclk;
         }
       }
-      packet.in.res = 0x184;        /* RSP3_DATA */
-      _rspsize = _length + 1;
+      packet.in.res = 0x284;        /* RSP3_DATA */
+      _rspsize = _length + 2;
     }
     else if (_jtag_arch == 0x05) _rspsize = UPDI::jtag_scope_updi();    /* UPDI support */
   #ifdef CONFIG_PGM_PDI_ENABLE
