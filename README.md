@@ -14,7 +14,7 @@ The conventional *USB4AVR* is designed to use a USB-serial conversion circuit, b
 
 ### Recent Features
 
-3.72.52 (26/12/07)
+1.35.57 (26/12/07)
 - Improved EDBG parser
 - ISP pin assignment settings correction (MISO and MOSI are reversed!)
 
