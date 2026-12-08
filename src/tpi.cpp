@@ -390,9 +390,11 @@ namespace TPI {
       );
       _rspsize = Timeout::command(&read_memory);
     }
+  #ifdef Cases_where_you_want_to_limit_the_writing_voltage
     else if (_vtarget < 4200) {
       D1PRINTF(" TPI_CMD=%d, VTGLOW=%d\r\n", _cmd, _vtarget);
     }
+  #endif
     else if (_cmd == 0x03) {        /* XPRG_CMD_ERASE */
       D1PRINTF(" TPI_ERASE=%02X:%08lX\r\n",
         packet.out.tpi.read.bMType,

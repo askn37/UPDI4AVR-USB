@@ -46,9 +46,9 @@ namespace /* NAMELESS */ {
 
   /* JTAG packet payload */
   NOINIT JTAG_Packet_t packet;
+  NOINIT size_t  _packet_offset;
   NOINIT size_t  _packet_length;
   NOINIT uint8_t _packet_fragment;
-  NOINIT uint8_t _packet_chunks;
   NOINIT uint8_t _packet_endfrag;
 
   /* JTAG parameter */

@@ -11,7 +11,7 @@ FUSE_HEX = $(SKETCH).ino.fuse
 
 # Additional environment variables can be specified here.
 
-BUILD_OPT = --build-property "build.buildopt=-DHAL_PROFILE=\"HAL/$(VARIANT).h\""
+BUILD_OPT = --clean --warnings all --build-path ./build --build-property "build.buildopt=-DHAL_PROFILE=\"HAL/$(VARIANT).h\""
 
 ### arduino-cli @1.0.x is required. ###
 
@@ -42,8 +42,7 @@ build: FORCE
 	@$(MAKE) -f $(MF) clean
 
 compile:
-	$(MAKE) -f $(MF) clean
-	$(ACLIPATH)arduino-cli compile --fqbn $(FQBN) $(BUILD_OPT) $(SDKURL) --build-path ./build ../..
+	$(ACLIPATH)arduino-cli compile --fqbn $(FQBN) $(BUILD_OPT) $(SDKURL) ../..
 
 clean:
 	@touch ./build/__temp

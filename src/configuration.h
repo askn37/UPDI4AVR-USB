@@ -61,7 +61,7 @@
 
 #define UPDI_CLK 225
 #define PDI_CLK  2500
-#define ISP_CLK  200
+#define ISP_CLK  250
 
 
 /*
@@ -88,7 +88,7 @@
 #define HW_VER   0
 #define FW_MAJOR 1
 #define FW_MINOR 35
-#define FW_REL   56
+#define FW_REL   57
 
 
 /*** CONFIG_USB ***/

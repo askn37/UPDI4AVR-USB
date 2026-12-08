@@ -14,27 +14,13 @@ The conventional *USB4AVR* is designed to use a USB-serial conversion circuit, b
 
 ### Recent Features
 
+3.72.52 (26/12/07)
+- Improved EDBG parser
+- ISP pin assignment settings correction (MISO and MOSI are reversed!)
+
 1.35.56 (26/11/14)
 - Updated for compatibility with SDK 0.4.12
 - Changed USB Descriptor to match the SDK format
-
-1.35.55 (26/10/26)
-- Fixed an issue where the VCP would not recover after "SEND_BREAK".
-- The issuance of "SERIAL_STATE" Notifications is now delayed until VCP-RxD becomes idle.
-- The "General Information Descriptor" has been revised to conform to CDC-ACM Revision 1.2.
-- The "iSerialNumber" was changed to a 12-digit hexadecimal number. *Ex:"A1CE XXXX YYYY"*
-  - This relaxes the constraints on certain strings.
-
-1.35.54 (26/09/13)
-- Update for compatibility with SDK 0.4.10. (No functional changes)
-
-1.35.53 (26/08/30)
-- During ISP control, an external clock for XTAL1 can be output on PA6.
-
-1.35.52 (26/08/28)
-
-- Compatible with `euboot` 3.72.50
-- Fixed ISP control
 
 ## Quick Start
 
@@ -160,7 +146,7 @@ Programming modes     : SPM, UPDI
 Programmer type       : JTAGICE3_UPDI
 Description           : MPLAB(R) PICkit 4 in UPDI mode
 ICE HW version        : 0
-ICE FW version        : 1.35 (rel. 55)
+ICE FW version        : 1.35 (rel. 56)
 Serial number         : A1CE********
 Vtarget               : 5.02 V
 PDI/UPDI clk          : 225 kHz
@@ -183,6 +169,7 @@ For TPI control, the target device requires five wires: "VCC", "GND", "TDAT", "T
 Note that VCC must be supplied with 4.5V or more in order to rewrite the NVM. 3.3V is fine if you are only reading the memory contents.
 
 <img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_3839.jpg" width="400"> <img src="https://askn37.github.io/product/UPDI4AVR/images/U4AU_TPI.drawio.svg" width="400">
+<img src="https://askn37.github.io/svg/AVR-ICSP-M6P-TPI.drawio.svg" width="240">
 
 If the target device is `ATiny10`, a minimum connection test can be performed with the following command line.
 
@@ -204,7 +191,7 @@ Programming modes     : TPI
 Programmer type       : JTAGICE3_TPI
 Description           : MPLAB(R) PICkit 4 in TPI mode
 ICE HW version        : 0
-ICE FW version        : 1.35 (rel. 49)
+ICE FW version        : 1.35 (rel. 56)
 Serial number         : A1CE********
 Vtarget               : 5.00 V
 
@@ -255,7 +242,7 @@ Changing target voltage from 3.30 to 3.30V
 Once the above setup is done correctly, you can *safely* connect the following wires to your PDI target device. You need at least four wires: "VCC", "GND", "PDAT", and "PCLK". You can optionally add two more wires: "VCP-TxD" and "VCP-RxD".
 
 <img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_3874.jpeg" width="400"> <img src="https://askn37.github.io/product/UPDI4AVR/images/U4AU_PDI.drawio.svg" width="400">
-
+<img src="https://askn37.github.io/svg/AVR-ICSP-M6P-PDI.drawio.svg" width="240">
 
 ```sh
 avrdude -P usb:04d8:0b15 -c pickit4_pdi -p x128a4u -v -U prodsig:r:-:I
@@ -275,7 +262,7 @@ Programming modes     : SPM, PDI
 Programmer type       : JTAGICE3_PDI
 Description           : MPLAB(R) PICkit 4 in PDI mode
 ICE HW version        : 0
-ICE FW version        : 1.35 (rel. 55)
+ICE FW version        : 1.35 (rel. 56)
 Serial number         : A1CE********
 Vtarget               : 3.30 V
 PDI/UPDI clk          : 2500 kHz
@@ -320,6 +307,7 @@ The ISP wiring requires six lines: VCC, GND, MOSI, MISO, SCK, and RESET. The pin
 > Starting with version **1.35.53**, functionality has been expanded to allow PA6 to output an external clock signal for XTAL1/CLKI (default: 2 MHz). This makes it possible to recover a "bricked" device caused by an incorrect operating clock setting in the LFUSE.
 
 <img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_5879.jpg" width="400"> <img src="https://askn37.github.io/product/UPDI4AVR/images/U4AU_ISP.drawio.svg" width="400">
+<img src="https://askn37.github.io/svg/AVR-ICSP-M6P-ISP.drawio.svg" width="240">
 
 Programmer selection IDs such as `pickit4_isp`, `xplainedmini`, `atmelice_isp`, and `snap_isp` can be used.
 
@@ -328,7 +316,7 @@ avrdude -P usb:04d8:0b15 -c pickit4_isp -p m328p -v -U prodsig:r:-:I
 ```
 
 > [!TIP]
-> The control speed (in kbps) can be specified using the `-B` option within a range of 1000 to 1 (default: 200). However, setting the frequency too low is impractical, as it conflicts with timeout requirements.<br/>
+> The control speed (in kbps) can be specified using the `-B` option within a range of 1000 to 1 (default: 250). However, setting the frequency too low is impractical, as it conflicts with timeout requirements.<br/>
 > <br/>
 > While AT89Sx series devices use active-high logic for external RESET, a **known issue** prevents AVRDUDE from providing the necessary device information to control this pin. This can be resolved by installing an inverting gate IC (inverter) on the external RESET line.
 
@@ -453,6 +441,12 @@ Of course, you are also free to create your own custom HAL profile and place it 
 > Since `usrdef.h` is excluded via `.gitignore`, it will not be accidentally published. This mechanism was originally intended for handling personal configuration data and similar information within the sketch folder.<br/>
 > <br/>
 > When using Arduino-CLI, you can configure more detailed settings by creating or editing the project file `sketch.yaml`.
+
+> [!NOTE]
+> The `hex/variants` folder contains Makefiles using the Arduino CLI. You can use these to obtain Hex and Fuse files corresponding to the preset HAL profiles. <br/>
+> <br/>
+> The `hex/updi4avr-usb` folder contains compiled Hex files for Curiosity Nano. <br/>
+> The `hex/test-blink` folder contains Hex files and source code for LED blinking experiments on the target device.
 
 ## USB VID:PID Configuration and Programmer ID
 

@@ -14,27 +14,13 @@
 
 ### Recent Features
 
+1.35.57 (26/12/07)
+- EDBGパーサ改善
+- ISPピン配置設定修正 (MISOとMOSIが逆!)
+
 1.35.56 (26/11/14)
 - SDK 0.4.12 に適合
 - USB記述子を SDK の様式に変更
-
-1.35.55 (26/10/26)
-- "SEND_BREAK" 後に VCP が回復しないのを修正。
-- "SERIAL_STATE" 通知の発行は、VCP-RxD がアイドルになるまで遅延されるようになった。
-- "General Information Descriptor" は CDC-ACM Revision 1.2 準拠に改訂された。
-- "iSerialNumber" は 12桁の 16進数に変更された。*Ex:"A1CE XXXX YYYY"*
-  - これによりある種の文字列制限が緩和される。
-
-1.35.54 (26/09/13)
-- SDK 0.4.10 に合わせた些細な修正
-
-1.35.53 (26/08/30)
-- ISP制御中、PA6に XTAL1用の外部クロックを出力可能。
-
-1.35.52 (26/08/28)
-
-- `euboot` 3.72.50 と対応
-- ISP制御の修正
 
 ## Quick Start
 
@@ -136,7 +122,7 @@ UPDI制御の場合、対象デバイスに必須の配線は "VCC" "GND" "UPDI(
 
 AVR-ICSP MIL/6Pコネクタに変換するには、以下の信号配列を推奨。これは TPI制御や、2種類のHV制御方式と互換性がある。（ただし専用回路がなければ HV制御はできない）
 
-<img src="https://askn37.github.io/svg/AVR-ICSP-M6P-UPDI4AVR.drawio.svg" width="280">
+<img src="https://askn37.github.io/svg/AVR-ICSP-M6P-UPDI4AVR.drawio.svg" width="240">
 
 仮に、`AVR64DU28`を対象デバイスとした場合、最低限の接続テストは以下のコマンドラインで可能だ。
 
@@ -162,7 +148,7 @@ Programming modes     : SPM, UPDI
 Programmer type       : JTAGICE3_UPDI
 Description           : MPLAB(R) PICkit 4 in UPDI mode
 ICE HW version        : 0
-ICE FW version        : 1.35 (rel. 55)
+ICE FW version        : 1.35 (rel. 56)
 Serial number         : A1CE********
 Vtarget               : 5.02 V
 PDI/UPDI clk          : 225 kHz
@@ -185,6 +171,7 @@ TPI制御の場合、対象デバイスに必須の配線は "VCC" "GND" "TDAT" 
 なお VCC には 4.5V 以上を供給しなければ NVM書き換えは行うことができない。メモリ内容を読み出すだけなら 3.3V でも構わない。
 
 <img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_3839.jpg" width="400"> <img src="https://askn37.github.io/product/UPDI4AVR/images/U4AU_TPI.drawio.svg" width="400">
+<img src="https://askn37.github.io/svg/AVR-ICSP-M6P-TPI.drawio.svg" width="240">
 
 仮に、`ATiny10`を対象デバイスとした場合、最低限の接続テストは以下のコマンドラインで可能だ。
 
@@ -206,7 +193,7 @@ Programming modes     : TPI
 Programmer type       : JTAGICE3_TPI
 Description           : MPLAB(R) PICkit 4 in TPI mode
 ICE HW version        : 0
-ICE FW version        : 1.35 (rel. 55)
+ICE FW version        : 1.35 (rel. 56)
 Serial number         : A1CE********
 Vtarget               : 5.00 V
 
@@ -257,7 +244,7 @@ Changing target voltage from 3.30 to 3.30V
 以上の設定が正しく完了したなら、PDIターゲットデバイスとは次の配線を *安全に* 接続することができる。少なくとも "VCC" "GND" "PDAT" "PCLK" の 4本が必要だ。これに任意で "VCP-TxD" "VCP-RxD" の 2本を加えることができる。
 
 <img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_3874.jpeg" width="400"> <img src="https://askn37.github.io/product/UPDI4AVR/images/U4AU_PDI.drawio.svg" width="400">
-
+<img src="https://askn37.github.io/svg/AVR-ICSP-M6P-PDI.drawio.svg" width="240">
 
 ```sh
 avrdude -P usb:04d8:0b15 -c pickit4_pdi -p x128a4u -v -U prodsig:r:-:I
@@ -277,7 +264,7 @@ Programming modes     : SPM, PDI
 Programmer type       : JTAGICE3_PDI
 Description           : MPLAB(R) PICkit 4 in PDI mode
 ICE HW version        : 0
-ICE FW version        : 1.35 (rel. 55)
+ICE FW version        : 1.35 (rel. 56)
 Serial number         : A1CE********
 Vtarget               : 3.30 V
 PDI/UPDI clk          : 2500 kHz
@@ -322,6 +309,7 @@ ISP方式の配線は以下に示す通り、"VCC" "GND" "MOSI" "MISO" "SCK" "RE
 > **1.35.53**以降、PA6に XTAL1/CLKI用の外部クロック（既定値は 2Mhz）が出力可能に機能拡張された。これによって LFUSEの動作クロック設定間違いによる brick は救済できる。
 
 <img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_5879.jpg" width="400"> <img src="https://askn37.github.io/product/UPDI4AVR/images/U4AU_ISP.drawio.svg" width="400">
+<img src="https://askn37.github.io/svg/AVR-ICSP-M6P-ISP.drawio.svg" width="240">
 
 書込器選択IDには、`pickit4_isp`、`xplainedmini`、`atmelice_isp`、`snap_isp` 等が利用できる。
 
@@ -330,7 +318,7 @@ avrdude -P usb:04d8:0b15 -c pickit4_isp -p m328p -v -U prodsig:r:-:I
 ```
 
 > [!TIP]
-> `-B`オプションによる制御速度調整（kbps単位）は、1000から 1まで(既定値は200)一応指定できる。もっとも、遅すぎる周波数設定はタイムアウトと両立せず実用的ではない。<br/>
+> `-B`オプションによる制御速度調整（kbps単位）は、1000から 1まで(既定値は250)一応指定できる。もっとも、遅すぎる周波数設定はタイムアウトと両立せず実用的ではない。<br/>
 > <br/>
 > AT89Sx シリーズは外部 RESET が正論理の品種だが、その制御のためのデバイス情報が AVRDUDE から通知されない**既知の問題**によって制御できない。外部 RESETに反転ゲートIC（インバーター）を取り付ければ対処可能。
 
@@ -456,7 +444,7 @@ arduino-cli compile UPDI4AVR-USB.ino -b MultiX-Zinnia:modernAVR:AVRDU_noloader
 > `hex/updi4avr-usb`フォルダには、Curiosity Nano 用のプリコンパイル済 Hexファイルが用意されている。<br/>
 > `hex/test-blink`フォルダにはターゲットデバイス用の Lチカ実験用 Hexファイルとソースコードが用意されている。
 
-## USB VID:PID configuration and Programmer ID
+## USB VID:PID Configuration and Programmer ID
 
 USB4AVR-USBは、そのEEPROM領域先頭に任意の USB接続用 VID:PID を記憶するすることで、`-Pusb:...`オプション省略時の、規定の書込器IDを変更することができる。この機能が役立つのは、以下のようなケースだ。
 
