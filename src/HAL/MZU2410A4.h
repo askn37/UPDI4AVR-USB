@@ -28,10 +28,10 @@
  *
  *                  -- Target-PGM Type --
  *        MZU2410A4 UPDI    TPI     ISP     PDI
- *    PA0  TDAT     1:UPDI  1:DATA  1:MOSI
+ *    PA0  TDAT     1:UPDI  1:DATA  1:MISO
  *    PA1  TRST     5:RESET 5:RESET 5:RESET
  *    PA2  VTxD     3:HTCR  3:CLK   3:CLK
- *    PA3  VRxD     4:HRCT          4:MISO
+ *    PA3  VRxD     4:HRCT          4:MOSI
  *    PA4  PDAT                             1:DATA
  *    PA5  VPW
  *    PA6  PCLK                             3:CLK
