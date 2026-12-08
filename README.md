@@ -316,7 +316,7 @@ avrdude -P usb:04d8:0b15 -c pickit4_isp -p m328p -v -U prodsig:r:-:I
 ```
 
 > [!TIP]
-> The control speed (in kbps) can be specified using the `-B` option within a range of 1000 to 1 (default: 200). However, setting the frequency too low is impractical, as it conflicts with timeout requirements.<br/>
+> The control speed (in kbps) can be specified using the `-B` option within a range of 1000 to 1 (default: 250). However, setting the frequency too low is impractical, as it conflicts with timeout requirements.<br/>
 > <br/>
 > While AT89Sx series devices use active-high logic for external RESET, a **known issue** prevents AVRDUDE from providing the necessary device information to control this pin. This can be resolved by installing an inverting gate IC (inverter) on the external RESET line.
 
