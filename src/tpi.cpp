@@ -313,7 +313,6 @@ namespace TPI {
     if (bit_is_set(PGCONF, PGCONF_HVEN_bp)) {
       SYS::hvc_leave();
       digitalWriteMacro(PIN_HVC_SELECT2, LOW);
-      bit_clear(PGCONF, PGCONF_HVEN_bp);
       D1PRINTF("<HVC:OFF>\r\n");
     }
   #endif
@@ -351,6 +350,7 @@ namespace TPI {
     uint8_t _cmd    = packet.out.cmd;
     if (_cmd == 0x01) {             /* XPRG_CMD_ENTER_PROGMODE */
       D1PRINTF(" TPI_ENTER_PROGMODE\r\n");
+      SYS::clear_falling();
       _vtarget = SYS::get_vdd();
       D1PRINTF(" VTARGET=%d\r\n", _vtarget);
       _jtag_arch = 0;

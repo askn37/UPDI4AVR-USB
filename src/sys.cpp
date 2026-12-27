@@ -384,6 +384,10 @@ namespace SYS {
     }
   }
 
+  void clear_falling (void) {
+    if (bit_is_set(GPCONF, GPCONF_HLD_bp)) EVSYS_CHANNEL4 = _ch_save;
+  }
+
   /*
    * System reboot
    *
@@ -419,7 +423,7 @@ namespace SYS {
    * The result is 10-bit, so multiply by 10.0 to convert to 1V * 0.0001.
    * The ADC0 peripheral is operational only during voltage measurements.
    */
-  void setup_adc (void) {
+  WEAK void setup_adc (void) {
     CLKCTRL_MCLKTIMEBASE = F_CPU / 1000000.0;
     ADC0_CTRLA = ADC_ENABLE_bm;
     ADC0_CTRLB = ADC_PRESC_DIV8_gc;
@@ -432,7 +436,7 @@ namespace SYS {
     get_vdd();
   }
 
-  uint16_t get_vdd (void) {
+  WEAK uint16_t get_vdd (void) {
     ADC0_COMMAND |= ADC_START_IMMEDIATE_gc;
     loop_until_bit_is_set(ADC0_INTFLAGS, ADC_SAMPRDY_bp);
     uint16_t _adc_reading = ADC0_RESULT;
@@ -442,11 +446,12 @@ namespace SYS {
 
   void hvc_enable (void) {
   #ifdef CONFIG_HVC_ENABLE
+    bit_set(PGCONF, PGCONF_HVEN_bp);
     TCA0_SPLIT_CTRLB = TCA_SPLIT_HCMP2EN_bm | TCA_SPLIT_HCMP1EN_bm;
     TCA0_SPLIT_HCNT  = 0;
     TCA0_SPLIT_CTRLA = TCA_SPLIT_ENABLE_bm | TCA_SPLIT_CLKSEL_DIV1_gc;
     TCA0_SPLIT_CTRLESET = TCA_SPLIT_CMD_RESTART_gc;
-    delay_100us();
+    delay_800us();
   #endif
   }
 

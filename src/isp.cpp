@@ -365,6 +365,7 @@ namespace ISP {
       portRegister(PIN_PGM_MRST).DIRSET = SPI_OUTPUT;
 
       PGCONF = PGCONF_PGIF_bm;
+      SYS::clear_falling();
     }
   }
 

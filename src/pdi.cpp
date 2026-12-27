@@ -407,6 +407,7 @@ namespace PDI {
     uint8_t _cmd = packet.out.cmd;
     if (_cmd == 0x10) {             /* CMD3_SIGN_ON */
       D1PRINTF(" PDI_SIGN_ON=EXT:%02X\r\n", packet.out.bMType);
+      SYS::clear_falling();
       _rspsize = Timeout::command(&connect, &timeout_fallback);
       packet.in.res = _rspsize ? 0x84 : 0xA0; /* RSP3_DATA : RSP3_FAILED */
       return _rspsize;

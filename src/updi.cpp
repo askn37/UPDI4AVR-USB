@@ -508,6 +508,7 @@ namespace UPDI {
     uint8_t _step = 25;
     if (_cmd == 0x10) {             /* CMD3_SIGN_ON */
       D1PRINTF(" UPDI_SIGN_ON=EXT:%02X\r\n", packet.out.bMType);
+      SYS::clear_falling();
       if ((bit_is_set(GPCONF, GPCONF_HLD_bp) || _jtag_hvctrl) && _xclk_bak > 125) {
         /* The maximum speed is limited during HV control. */
         _xclk_bak = 125;

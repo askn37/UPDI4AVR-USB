@@ -538,6 +538,7 @@ namespace SYS {
   void power_reset (bool _off = true, bool _on = true);
   void reset_enter (void);
   void reset_leave (void);
+  void clear_falling (void);
   void reboot (void);
   bool is_boundary_flash_page (uint32_t _dwAddr);
   void setup_adc (void);
