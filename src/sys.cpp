@@ -451,7 +451,6 @@ namespace SYS {
     TCA0_SPLIT_HCNT  = 0;
     TCA0_SPLIT_CTRLA = TCA_SPLIT_ENABLE_bm | TCA_SPLIT_CLKSEL_DIV1_gc;
     TCA0_SPLIT_CTRLESET = TCA_SPLIT_CMD_RESTART_gc;
-    delay_800us();
   #endif
   }
 

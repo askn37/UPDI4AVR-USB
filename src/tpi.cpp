@@ -246,6 +246,7 @@ namespace TPI {
       /* External Reset : Activation High-Voltage mode */
       pinLogicOpen(PIN_PGM_TRST);
       SYS::hvc_enable();
+      SYS::delay_2500us();
       digitalWriteMacro(PIN_HVC_SELECT2, HIGH);
       D1PRINTF("<HVEN>");
       bit_set(PGCONF, PGCONF_HVEN_bp);
@@ -313,6 +314,7 @@ namespace TPI {
     if (bit_is_set(PGCONF, PGCONF_HVEN_bp)) {
       SYS::hvc_leave();
       digitalWriteMacro(PIN_HVC_SELECT2, LOW);
+      pinLogicPull(PIN_PGM_TRST);
       D1PRINTF("<HVC:OFF>\r\n");
     }
   #endif
