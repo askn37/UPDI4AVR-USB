@@ -44,7 +44,7 @@
 
 /*** LED Timer configuration ***/
 #define TM_VCPBL ((F_CPU / 1024) / 16 - 1)
-#define HVC_CLK  5000000L
+#define HVC_CLK  2000000L
 
 /*** Debug UART macro symbol ***/
 #undef Serial

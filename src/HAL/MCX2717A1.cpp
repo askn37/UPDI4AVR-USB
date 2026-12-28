@@ -53,7 +53,6 @@ namespace SYS {
     pinControlRegister(PIN_PGM_TDAT)     = PORT_PULLUPEN_bm;
     pinControlRegister(PIN_PGM_TRST)     = PORT_PULLUPEN_bm | PORT_ISC_INPUT_DISABLE_gc;
     pinControlRegister(PIN_SYS_SW0)      = PORT_PULLUPEN_bm | PORT_ISC_FALLING_gc;
-    pinControlRegister(PIN_SYS_LED0)     =                    PORT_ISC_INPUT_DISABLE_gc;
     pinControlRegister(PIN_HVC_CHGPUMP1) = PORT_INVEN_bm    | PORT_ISC_INPUT_DISABLE_gc;
     pinControlRegister(PIN_PGM_VPOWER)   = PORT_INVEN_bm    | PORT_ISC_INPUT_DISABLE_gc;
     pinControlRegister(PIN_PGM_VSENSE)   =                    PORT_ISC_INTDISABLE_gc;

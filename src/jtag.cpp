@@ -214,8 +214,8 @@ namespace JTAG {
             D1PRINTF("<HVEN:3:7V5>");
           }
           Timeout::delay_rtc_millis(5000);
+          SYS::reboot();
         }
-        SYS::reboot();
   #endif
       }
     }
