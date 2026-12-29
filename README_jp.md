@@ -15,7 +15,7 @@
 ### Recent Features
 
 3.72.53 (26/12/29)
-- HV制御可能 CNANO拡張ボード MCX2171 に対応（hex/variants）
+- HV制御可能 CNANO拡張ボード MCX2717 に対応（hex/variants）
 
 1.35.57 (26/12/07)
 - EDBGパーサ改善

@@ -15,7 +15,7 @@ The conventional *USB4AVR* is designed to use a USB-serial conversion circuit, b
 ### Recent Features
 
 3.72.53 (26/12/29)
-- Compatible with HV controllable CNANO expansion board MCX2171 (hex/variants)
+- Compatible with HV controllable CNANO expansion board MCX2717 (hex/variants)
 
 3.72.52 (26/12/07)
 - Improved EDBG parser
