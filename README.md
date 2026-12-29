@@ -16,6 +16,7 @@ The conventional *USB4AVR* is designed to use a USB-serial conversion circuit, b
 
 3.72.53 (26/12/29)
 - Compatible with HV controllable CNANO expansion board MCX2717 (hex/variants)
+- Supports high-voltage circuit testing using `-x vtarg=<dbl>`.
 
 3.72.52 (26/12/07)
 - Improved EDBG parser
@@ -515,6 +516,9 @@ The following table shows the relationship between VID:PID pairs and their corre
 
 > [!TIP]
 > Selecting `pickit4_updi` allows for high-voltage UPDI programming using `-x hvupdi`. Additionally, selecting `xplainedmini_*` allows you to toggle the target device power on or off using `-x vtarg_switch=[1,0]` (provided the corresponding external circuitry is in place).
+
+> [!TIP]
+> In configurations where euboot is enabled, FW and EEPROM can be updated via euboot. Recommended for devices other than CNANO.
 
 > [!NOTE]
 > The `hex/vidpid-eeprom` folder contains several EEPROM Hex files with predefined VID:PID values.

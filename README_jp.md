@@ -16,6 +16,7 @@
 
 3.72.53 (26/12/29)
 - HV制御可能 CNANO拡張ボード MCX2717 に対応（hex/variants）
+- `-x vtarg=<dbl>` による HV回路試験に対応。
 
 1.35.57 (26/12/07)
 - EDBGパーサ改善
@@ -517,6 +518,9 @@ avrdude -c pkobn -p avr64du32 -U eeprom:w:0xEB,0x03,0x77,0x21:m
 
 > [!TIP]
 > `pickit4_updi`を選ぶと、`-x hvupdi`で高電圧UPDI書き換えができる。また`xplainedmini_*`を選ぶと、`-x vtarg_switch=[1,0]`で（対応する外部回路を用意していれば）ターゲットデバイス電源のオン／オフができる。
+
+> [!TIP]
+> euboot が有効な構成では、euboot によって FW と EEPROM の更新ができる。CNANO 以外でおすすめ。
 
 > [!NOTE]
 > `hex/vidpid-eeprom`フォルダには、いくつかの VID:PID定義済 EEPROM Hexファイルが用意されている。
