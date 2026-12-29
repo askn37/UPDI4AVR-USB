@@ -130,7 +130,7 @@ AVR-ICSP MIL/6Pコネクタに変換するには、以下の信号配列を推�
 仮に、`AVR64DU28`を対象デバイスとした場合、最低限の接続テストは以下のコマンドラインで可能だ。
 
 ```sh
-avrdude -P usb:04d8:0b15 -c pickit4_updi -p avr64du28 -v -Usib:r:-:r
+avrdude -P usb:04d8:0b15 -c atmelice -p avr64du28 -v -U sib:r:-:r
 ```
 
 > [!TIP]
@@ -149,7 +149,7 @@ Using programmer      : pickit4_updi
 AVR part              : AVR64DU28
 Programming modes     : SPM, UPDI
 Programmer type       : JTAGICE3_UPDI
-Description           : MPLAB(R) PICkit 4 in UPDI mode
+Description           : Atmel-ICE in UPDI mode
 ICE HW version        : 0
 ICE FW version        : 1.35 (rel. 56)
 Serial number         : A1CE********
@@ -179,7 +179,7 @@ TPI制御の場合、対象デバイスに必須の配線は "VCC" "GND" "TDAT" 
 仮に、`ATiny10`を対象デバイスとした場合、最低限の接続テストは以下のコマンドラインで可能だ。
 
 ```sh
-avrdude -P usb:04d8:0b15 -c pickit4_tpi -v -p t10 -U flash:r:-:I
+avrdude -P usb:04d8:0b15 -c atmelice -v -p t10 -U flash:r:-:I
 ```
 
 ```console
@@ -194,7 +194,7 @@ Using programmer      : pickit4_tpi
 AVR part              : ATtiny10
 Programming modes     : TPI
 Programmer type       : JTAGICE3_TPI
-Description           : MPLAB(R) PICkit 4 in TPI mode
+Description           : Atmel-ICE in TPI mode
 ICE HW version        : 0
 ICE FW version        : 1.35 (rel. 56)
 Serial number         : A1CE********
@@ -250,7 +250,7 @@ Changing target voltage from 3.30 to 3.30V
 <img src="https://askn37.github.io/svg/AVR-ICSP-M6P-PDI.drawio.svg" width="240">
 
 ```sh
-avrdude -P usb:04d8:0b15 -c pickit4_pdi -p x128a4u -v -U prodsig:r:-:I
+avrdude -P usb:04d8:0b15 -c atmeiice -p x128a4u -v -U prodsig:r:-:I
 ```
 
 ```console
@@ -265,7 +265,7 @@ Using programmer      : pickit4_pdi
 AVR part              : ATxmega128A4U
 Programming modes     : SPM, PDI
 Programmer type       : JTAGICE3_PDI
-Description           : MPLAB(R) PICkit 4 in PDI mode
+Description           : Atmel-ICE in PDI mode
 ICE HW version        : 0
 ICE FW version        : 1.35 (rel. 56)
 Serial number         : A1CE********
@@ -314,10 +314,10 @@ ISP方式の配線は以下に示す通り、"VCC" "GND" "MOSI" "MISO" "SCK" "RE
 <img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_5879.jpg" width="400"> <img src="https://askn37.github.io/product/UPDI4AVR/images/U4AU_ISP.drawio.svg" width="400">
 <img src="https://askn37.github.io/svg/AVR-ICSP-M6P-ISP.drawio.svg" width="240">
 
-書込器選択IDには、`pickit4_isp`、`xplainedmini`、`atmelice_isp`、`snap_isp` 等が利用できる。
+書込器選択IDには、`pickit4_isp`、`xplainedmini`、`atmelice`、`snap_isp` 等が利用できる。
 
 ```sh
-avrdude -P usb:04d8:0b15 -c pickit4_isp -p m328p -v -U prodsig:r:-:I
+avrdude -P usb:04d8:0b15 -c atmelice -p m328p -v -U prodsig:r:-:I
 ```
 
 > [!TIP]
@@ -362,6 +362,12 @@ HV制御を有効にするには、2種の方法がある。
 
 > [!TIP]
 > PDIデバイスには、HV制御が必要な製品は存在しない。
+
+> [!NOTE]
+> `hex/variants`フォルダには、Arduino CLIで使用可能な Makefileが含まれている。これを使用して、プリセットのHALプロファイルに対応する Hexファイルと Fuseファイルを生成できる。<br/>
+> <br/>
+> `hex/updi4avr-usb`フォルダには、Curiosity Nano用のプリコンパイル済みHexファイルが含まれている。<br/>
+> `hex/test-blink`フォルダには、対象デバイス上での「点滅」テスト用の Hexファイルとソースコードが含まれている。
 
 ## Build and installation
 
