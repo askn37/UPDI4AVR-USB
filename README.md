@@ -14,6 +14,9 @@ The conventional *USB4AVR* is designed to use a USB-serial conversion circuit, b
 
 ### Recent Features
 
+3.72.53 (26/12/29)
+- Compatible with HV controllable CNANO expansion board MCX2171 (hex/variants)
+
 3.72.52 (26/12/07)
 - Improved EDBG parser
 - ISP pin assignment settings correction (MISO and MOSI are reversed!)
@@ -338,9 +341,16 @@ In progress. A dedicated control circuit must be attached externally. Technicall
 Currently, two prototypes are in progress.
 
 - All-in-one model in FRISK (candy) case size. Standard design of UPDI4AVR-USB.
-- Dedicated expansion board model that mounts "AVR64DU32 Curiosity Nano" as a daughter board.
+  - MZU2410: UPDI/TPI/ISP 対応。5V/3.3V出力付。UPDI/TPI はHV制御可能。
 
-<img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_3871.jpeg" width="400"> <img src="https://askn37.github.io/product/UPDI4AVR/images/U4AU_VIEW_MZU2410A.drawio.svg" width="400">
+  <img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_3871.jpeg" width="400"> <img src="https://askn37.github.io/product/UPDI4AVR/images/U4AU_VIEW_MZU2410A.drawio.svg" width="400">
+
+- Dedicated expansion board model that mounts "AVR64DU32 Curiosity Nano" as a daughter board.
+  - MCX2717: Supports UPDI/TPI/PDI/ISP. Includes 5V/3.3V output. UPDI/TPI are HV controllable. PDI is supported via a dedicated connector.
+  - CNANO operates with vtarg=3.3V set at all times. Since the 3.3V output uses the built-in LDO, the maximum current is limited to approximately 10mA.
+  - The design itself is also compatible with debugWIRE (HV).
+
+  <img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_6098.JPG" width="400">
 
 There are two ways to enable HV control.
 
@@ -472,32 +482,36 @@ avrdude -c pkobn -p avr64du32 -U eeprom:w:0xEB,0x03,0x77,0x21:m
 
 The following table shows the relationship between VID:PID pairs and their corresponding typical programmer IDs. Many other valid combinations exist. 
 
-|VID:PID|Programmer|Vendor|w:hex|Comment|
-|---|---|:---|:---|:---|
-|04D8:0B15|Any of the following|MCPH|0xd8,0x4,0x15,0xb|Default value
-|         |                 |    |0xff,0xff,0xff,0ff|Revert to the default value above
-|03EB:2177|pickit4_updi     |ATML|0xeb,0x03,0x77,0x21|`-x hvupdi` available
-|         |pickit4_tpi
-|         |pickit4_pdi
-|         |pickit4_isp
-|03EB:2178|↑                |↑   |0xeb,0x03,0x78,0x21
-|03EB:2179|↑                |↑   |0xeb,0x03,0x79,0x21
-|03EB:2141|atmelice_isp     |ATML|0xeb,0x3,0x41,0x21|Atmel JTAG3ICE (Arduino IDE/AVR compatible)
-|         |atmelice_updi
-|         |atmelice_tpi
-|         |atmelice_pdi
-|03EB:2145|xplainedmini_updi|ATML|0xeb,0x3,0x45,0x21|Atmel XPlained mini (Arduino IDE/MKR compatible)
-|         |xplainedmini_tpi |    |                  |`-x vtarg_switch` available for these
-|         |xplainedmini_isp
-|         |xplainedmini     |    |                  |Automatic selection of the above
-|03EB:2175|pkobn_updi       |ATML|0xeb,0x3,0x75,0x21|Microchip Curiosity nano
-|         |pkobn            |    | |Aliases for pkobn_updi
-|03EB:217F|snap_updi        |ATML|0xeb,0x3,0x7f,0x21|MPLAB(R) SNAP
-|         |snap_tpi
-|         |snap_pdi
-|         |snap_isp
-|03EB:2180|↑                |↑　 |0xeb,0x3,0x80,0x21
-|03EB:2181|↑                |↑　 |0xeb,0x3,0x81,0x21
+| VID:PID   | Programmer           | Vendor | w:hex               | Comment                                          |
+| --------- | -------------------- | :----- | :------------------ | :----------------------------------------------- |
+| 04D8:0B15 | Any of the following | MCPH   | 0xd8,0x4,0x15,0xb   | Default value                                    |
+|           |                      |        | 0xff,0xff,0xff,0ff  | Revert to the default value above                |
+| 03EB:2110 | jtag3                | ATML   | 0xeb,0x03,0x10,0x21 | Automatically recognizes UPDI/PDI/ISP            |
+| 03EB:2140 | ↑                    | ↑      | 0xeb,0x03,0x40,0x21 |                                                  |
+| 03EB:2177 | pickit4_updi         | ATML   | 0xeb,0x03,0x77,0x21 | `-x hvupdi` available                            |
+|           | pickit4_tpi          |        |                     |                                                  |
+|           | pickit4_pdi          |        |                     |                                                  |
+|           | pickit4_isp          |        |                     |                                                  |
+| 03EB:2178 | ↑                    | ↑      | 0xeb,0x03,0x78,0x21 |                                                  |
+| 03EB:2179 | ↑                    | ↑      | 0xeb,0x03,0x79,0x21 |                                                  |
+| 03EB:2141 | atmelice_isp         | ATML   | 0xeb,0x3,0x41,0x21  | Atmel JTAG3ICE (Arduino IDE/AVR compatible)      |
+|           | atmelice_updi        |        |                     |                                                  |
+|           | atmelice_tpi         |        |                     |                                                  |
+|           | atmelice_pdi         |        |                     |                                                  |
+|           | atmelice             |        |                     | Automatic selection (recommended)                |
+| 03EB:2145 | xplainedmini_updi    | ATML   | 0xeb,0x3,0x45,0x21  | Atmel XPlained mini (Arduino IDE/MKR compatible) |
+|           | xplainedmini_tpi     |        |                     | `-x vtarg_switch` available                      |
+|           | xplainedmini_isp     |        |                     |                                                  |
+|           | xplainedmini         |        |                     | Automatic selection of the above                 |
+| 03EB:2175 | pkobn_updi           | ATML   | 0xeb,0x3,0x75,0x21  | Microchip Curiosity nano                         |
+|           |                      |        |                     | `-x vtarg=<dbl>` available                       |
+|           | pkobn                |        |                     | Aliases for pkobn_updi                           |
+| 03EB:217F | snap_updi            | ATML   | 0xeb,0x3,0x7f,0x21  | MPLAB(R) SNAP                                    |
+|           | snap_tpi             |        |                     |                                                  |
+|           | snap_pdi             |        |                     |                                                  |
+|           | snap_isp             |        |                     |                                                  |
+| 03EB:2180 | ↑                    | ↑      | 0xeb,0x3,0x80,0x21  |                                                  |
+| 03EB:2181 | ↑                    | ↑      | 0xeb,0x3,0x81,0x21  |                                                  |
 
 > [!TIP]
 > Selecting `pickit4_updi` allows for high-voltage UPDI programming using `-x hvupdi`. Additionally, selecting `xplainedmini_*` allows you to toggle the target device power on or off using `-x vtarg_switch=[1,0]` (provided the corresponding external circuitry is in place).
