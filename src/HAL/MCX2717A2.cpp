@@ -1,5 +1,5 @@
 /**
- * @file MCX2717A1.cpp
+ * @file MCX2717A2.cpp
  * @author askn (K.Sato) multix.jp
  * @brief UPDI4AVR-USB is a program writer for the AVR series, which are UPDI/TPI
  *        type devices that connect via USB 2.0 Full-Speed. It also has VCP-UART
@@ -147,38 +147,39 @@ namespace SYS {
        external power source, you can comment this out.*/
     SYSCFG_VUSBCTRL = SYSCFG_USBVREG_bm;
 
-    /* Voltage measurements may initially return erroneous values. */
-    setup_adc();
+    // /* Voltage measurements may initially return erroneous values. */
+    // setup_adc();
   }
 
   /*
    * We will measure the operating voltage.
    *
    * We assume that VTG/2 is input to the dedicated VSI pins (in this case,
-   * PF4 and AIN20) and measured by MUXPOS. Since a 2.5V reference voltage
-   * is applied to NEGPOS, the RESULT register should yield 5.0V=1023 and 3.3V=675.
+   * PF4 and AIN20) and measured by MUXPOS. Since a 1.024V reference voltage
+   * is applied to NEGPOS, the RESULT register should yield 5.0V=897 and 3.3V=592.
    * We will take this measurement 8 times and take the average value.
    */
-  void setup_adc (void) {
+  void setup_adc_ext (void) {
     CLKCTRL_MCLKTIMEBASE = F_CPU / 1000000.0;
     ADC0_CTRLA = ADC_ENABLE_bm;
     ADC0_CTRLB = ADC_PRESC_DIV8_gc;
-    ADC0_CTRLC = ADC_REFSEL_2V500_gc;
+    ADC0_CTRLC = ADC_REFSEL_1V024_gc;
     ADC0_CTRLE = 250; /* (SAMPDUR + 0.5) * fCLK_ADC sample duration */
     ADC0_CTRLF = ADC_SAMPNUM_ACC8_gc;
     ADC0_MUXPOS = ADC_MUXPOS_AIN20_gc;  /* ADC channel VSI(PF4/AIN20) <- VTG */
     loop_until_bit_is_clear(ADC0_STATUS, ADC_ADCBUSY_bp);
     ADC0_COMMAND = ADC_MODE_BURST_gc;
-    get_vdd();
+    for (uint8_t i = 0; i < 4; i++) {
+      get_vdd_ext();
+      delay_800us();
+    }
   }
 
-  uint16_t get_vdd (void) {
+  uint16_t get_vdd_ext (void) {
     ADC0_COMMAND |= ADC_START_IMMEDIATE_gc;
     loop_until_bit_is_set(ADC0_INTFLAGS, ADC_SAMPRDY_bp);
     uint16_t _adc_reading = ADC0_RESULT;
-    _adc_reading += (_adc_reading >> 2);
-    _adc_reading -= (_adc_reading >> 8);
-    _adc_reading >>= 1;
+    _adc_reading -= (_adc_reading >> 2) + (_adc_reading >> 5);
     return _adc_reading;
   }
 

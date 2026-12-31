@@ -1,9 +1,9 @@
 ###
-### make -f AVRDU32.mk [build|compile|clean]
+### make -f MCX2717A2.mk [build|compile|clean]
 ###
 
 SKETCH  = UPDI4AVR-USB
-VARIANT = MCX2717A1
+VARIANT = MCX2717A2
 TARGET  = AVR64DU32
 
 CODE_HEX = $(SKETCH).ino.hex

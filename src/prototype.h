@@ -543,6 +543,10 @@ namespace SYS {
   bool is_boundary_flash_page (uint32_t _dwAddr);
   void setup_adc (void);
   uint16_t get_vdd (void);
+#ifdef PIN_PGM_VSENSE
+  void setup_adc_ext (void);
+  uint16_t get_vdd_ext (void);
+#endif
   void hvc_enable (void);
   void hvc_leave (void);
   void delay_55us (void);

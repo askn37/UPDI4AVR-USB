@@ -174,7 +174,18 @@ namespace JTAG {
       else if (_section == 1) {     /* SET_GET_CTXT_PHYSICAL */
         if (_index == 0 || _index == 0x20) {  /* PARM3_VTARGET */
           /* Called with `-xvtarget` HAS_VTARG_READ */
+        #ifdef PIN_PGM_VSENSE
+          if (_jtag_arch == 3) {
+            SYS::setup_adc();
+            _vtarget = SYS::get_vdd();
+          }
+          else {
+            SYS::setup_adc_ext();
+            _vtarget = SYS::get_vdd_ext();
+          }
+        #else
           _vtarget = SYS::get_vdd();
+        #endif
           D1PRINTF(" VTG=%d\r\n", _vtarget);
           packet.in.wValue = _vtarget;
         }
@@ -222,7 +233,18 @@ namespace JTAG {
     else if (_cmd == 0x10) {        /* CMD3_SIGN_ON */
       D1PRINTF(" GEN_SIGN_ON\r\n");
       PGCONF = 0;
+    #ifdef PIN_PGM_VSENSE
+      if (_jtag_arch == 3) {
+        SYS::setup_adc();
+        _vtarget = SYS::get_vdd();
+      }
+      else {
+        SYS::setup_adc_ext();
+        _vtarget = SYS::get_vdd_ext();
+      }
+    #else
       _vtarget = SYS::get_vdd();
+    #endif
       D1PRINTF(" VTG=%d\r\n", _vtarget);
       _jtag_hvctrl = 0;
       _jtag_unlock = 0;   /* This is not used. */

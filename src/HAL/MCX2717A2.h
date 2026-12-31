@@ -1,5 +1,5 @@
 /**
- * @file MCX2717A1.h
+ * @file MCX2717A2.h
  * @author askn (K.Sato) multix.jp
  * @brief UPDI4AVR-USB is a program writer for the AVR series, which are UPDI/TPI
  *        type devices that connect via USB 2.0 Full-Speed. It also has VCP-UART
@@ -16,7 +16,7 @@
 
 /* This number is optional, provided it is not used elsewhere. */
 #define HAL_MCX2717A1 34
-#define HAL_PROFILE "HAL/MCX2717A1.h"
+#define HAL_PROFILE "HAL/MCX2717A2.h"
 
 /*
  * Pin layout by design: Curiosity Nano AVR64DU32

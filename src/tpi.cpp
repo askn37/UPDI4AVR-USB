@@ -353,7 +353,12 @@ namespace TPI {
     if (_cmd == 0x01) {             /* XPRG_CMD_ENTER_PROGMODE */
       D1PRINTF(" TPI_ENTER_PROGMODE\r\n");
       SYS::clear_falling();
+    #ifdef PIN_PGM_VSENSE
+      SYS::setup_adc_ext();
+      _vtarget = SYS::get_vdd_ext();
+    #else
       _vtarget = SYS::get_vdd();
+    #endif
       D1PRINTF(" VTARGET=%d\r\n", _vtarget);
       _jtag_arch = 0;
       _rspsize = Timeout::command(&connect);
