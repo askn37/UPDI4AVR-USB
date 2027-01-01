@@ -433,10 +433,8 @@ namespace SYS {
     ADC0_MUXPOS = ADC_MUXPOS_VDDDIV10_gc; /* ADC channel VDD * 0.1 */
     loop_until_bit_is_clear(ADC0_STATUS, ADC_ADCBUSY_bp);
     ADC0_COMMAND = ADC_MODE_BURST_gc;
-    for (uint8_t i = 0; i < 4; i++) {
-      get_vdd();
-      delay_800us();
-    }
+    get_vdd();
+    delay_2500us();
   }
 
   WEAK uint16_t get_vdd (void) {

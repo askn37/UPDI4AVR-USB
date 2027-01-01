@@ -169,10 +169,8 @@ namespace SYS {
     ADC0_MUXPOS = ADC_MUXPOS_AIN20_gc;  /* ADC channel VSI(PF4/AIN20) <- VTG */
     loop_until_bit_is_clear(ADC0_STATUS, ADC_ADCBUSY_bp);
     ADC0_COMMAND = ADC_MODE_BURST_gc;
-    for (uint8_t i = 0; i < 4; i++) {
-      get_vdd_ext();
-      delay_800us();
-    }
+    get_vdd_ext();
+    delay_2500us();
   }
 
   uint16_t get_vdd_ext (void) {
