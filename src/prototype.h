@@ -554,8 +554,6 @@ namespace SYS {
   void delay_800us (void);
   void delay_2500us (void);
   void delay_20ms (void);
-  void delay_40ms (void);
-  void delay_125ms (void);
 };
 
 namespace Timeout {

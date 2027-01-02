@@ -284,8 +284,7 @@ namespace UPDI {
     USART::drain();
     if (!set_erase_key()) return false;
     D1PRINTF(" WAIT");
-    SYS::delay_125ms();
-    SYS::delay_125ms();
+    Timeout::delay_rtc_millis(250);
     USART::drain();
     sys_wait_clear(5);      /* wait clear RSTSYS */
     sys_wait_clear(0);      /* wait clear LOCKSTATUS */

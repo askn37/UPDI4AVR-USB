@@ -254,7 +254,7 @@ namespace TPI {
   #endif
 
     /* Required rest time after PoR, 32-128 ms */
-    SYS::delay_125ms();
+    Timeout::delay_rtc_millis(125);
 
     /*** Activate clock ***/
     USART::change_tpi();

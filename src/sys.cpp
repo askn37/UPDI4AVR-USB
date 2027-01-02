@@ -483,14 +483,6 @@ namespace SYS {
     delay_millis(20);
   }
 
-  void delay_40ms (void) {
-    delay_millis(40);
-  }
-
-  void delay_125ms (void) {
-    delay_millis(125);
-  }
-
 };  /* SYS */
 
 /*
