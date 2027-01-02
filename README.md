@@ -14,9 +14,10 @@ The conventional *USB4AVR* is designed to use a USB-serial conversion circuit, b
 
 ### Recent Features
 
-3.72.58 (26/12/29)
-- Compatible with HV controllable CNANO expansion board MCX2717 (hex/variants)
-- Supports high-voltage circuit testing using `-x vtarg=<dbl>`.
+3.72.58 (27/01/02)
+- Supports HV controllable CNANO expansion board MCX2717 (hex/variants)
+- (When HV control is enabled) Supports HV circuit testing using `-x vtarg=<dbl>`.
+- (ISP) PA6 external clock output is mutually exclusive with LED control, so it has been changed to "execute while holding down SW".
 
 3.72.57 (26/12/07)
 - Improved EDBG parser
@@ -308,7 +309,7 @@ As of version **v1.35.50**, limited support is provided for the 6-wire ISP contr
 The ISP wiring requires six lines: VCC, GND, MOSI, MISO, SCK, and RESET. The pin assignments and wiring for the ICSP-6P connector are identical to those used for UPDI/TPI. This means that if MISO and SCK are configured (e.g., via the SoftwareSerial library) to function as TxD and RxD—or if the lines are bridged—VCP-UART communication becomes possible.
 
 > [!TIP]
-> Starting with version **1.35.53**, functionality has been expanded to allow PA6 to output an external clock signal for XTAL1/CLKI (default: 2 MHz). This makes it possible to recover a "bricked" device caused by an incorrect operating clock setting in the LFUSE.
+> **1.35.53** and later versions, PA6 has been enhanced to allow output of an external clock for XTAL1/CLKI (default value is 2MHz). This can recover from bricks caused by incorrect LFUSE operating clock settings. However, from **1.35.58** onwards, the external clock output will not be enabled unless you "press the SW button while running" (due to interference with LED control).
 
 <img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_5879.jpg" width="400"> <img src="https://askn37.github.io/product/UPDI4AVR/images/U4AU_ISP.drawio.svg" width="400">
 <img src="https://askn37.github.io/svg/AVR-ICSP-M6P-ISP.drawio.svg" width="240">

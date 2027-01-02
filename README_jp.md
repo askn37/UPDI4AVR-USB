@@ -14,9 +14,10 @@
 
 ### Recent Features
 
-3.72.58 (26/12/29)
+3.72.58 (27/01/02)
 - HV制御可能 CNANO拡張ボード MCX2717 に対応（hex/variants）
-- `-x vtarg=<dbl>` による HV回路試験に対応。
+- (HV制御有効時) `-x vtarg=<dbl>` による HV回路試験に対応。
+- (ISP) PA6外部クロック出力は LED制御と排他になるため "SWを押しながら実行する" ように変更。
 
 1.35.57 (26/12/07)
 - EDBGパーサ改善
@@ -310,7 +311,7 @@ Avrdude done.  Thank you.
 ISP方式の配線は以下に示す通り、"VCC" "GND" "MOSI" "MISO" "SCK" "RESET" の 6本が必要だ。使用するピン符号と、ICSP-6Pコネクタとの配線は、UPDI/TPI と全く同じである。つまり MISO と SCKは、それぞれ TxDと RxD になるよう、主に SoftwareSerial ライブラリで設定するならば（あるいは配線をブリッジしてしまえば）VCP-UART通信が可能だ。
 
 > [!TIP]
-> **1.35.53**以降、PA6に XTAL1/CLKI用の外部クロック（既定値は 2Mhz）が出力可能に機能拡張された。これによって LFUSEの動作クロック設定間違いによる brick は救済できる。
+> **1.35.53**以降、PA6に XTAL1/CLKI用の外部クロック（既定値は 2Mhz）が出力可能に機能拡張された。これによって LFUSEの動作クロック設定間違いによる brick は救済できる。ただし **1.35.58**以降は（LED制御と干渉するため）"SWを押しながら実行" しなければ外部クロック出力は有効にならない。
 
 <img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_5879.jpg" width="400"> <img src="https://askn37.github.io/product/UPDI4AVR/images/U4AU_ISP.drawio.svg" width="400">
 <img src="https://askn37.github.io/svg/AVR-ICSP-M6P-ISP.drawio.svg" width="240">

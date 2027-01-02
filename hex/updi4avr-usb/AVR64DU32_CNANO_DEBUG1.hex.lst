@@ -9349,10 +9349,10 @@ write_eeprom():
     return (
       nvm_ctrl_change(0x13)   /* NVM_V6_CMD_EEERWR */
       && UPDI::send_bytes_block_slow(_dwAddr, _wLength)
-<<<<<<< HEAD
     2faa:	99 f7       	brne	.-26     	; 0x2f92 <NVM::V6::write_memory()+0x58>
     2fac:	0e 94 0b 0d 	call	0x1a16	; 0x1a16 <NVM::V6::write_eeprom(unsigned long, unsigned int) [clone .part.5]>
     2fb0:	cd cf       	rjmp	.-102    	; 0x2f4c <NVM::V6::write_memory()+0x12>
+write_memory():
     2fb2:	80 3c       	cpi	r24, 0xC0	; 192
     2fb4:	11 f0       	breq	.+4      	; 0x2fba <NVM::V6::write_memory()+0x80>
     2fb6:	85 3c       	cpi	r24, 0xC5	; 197
@@ -9365,10 +9365,10 @@ write_bytes_flash():
     2fbe:	0e 94 30 0b 	call	0x1660	; 0x1660 <SYS::is_boundary_flash_page(unsigned long)>
     2fc2:	88 23       	and	r24, r24
     2fc4:	21 f0       	breq	.+8      	; 0x2fce <NVM::V6::write_memory()+0x94>
-=======
-    2eec:	88 23       	and	r24, r24
-    2eee:	b9 f3       	breq	.-18     	; 0x2ede <NVM::V6::write_memory()+0x58>
-    2ef0:	0e 94 a3 0c 	call	0x1946	; 0x1946 <NVM::V6::nvm_wait()>
+/Users/askn/Develop/UPDI4AVR-USB/src/nvmv6.cpp:170
+      /* MTYPE_LOCK_BITS */
+      /* MTYPE_EEPROM */
+      /* MTYPE_EEPROM_XMEGA */
       return write_eeprom(_dwAddr, _wLength);
     }
     else if (m_type == 0xC0 || m_type == 0xC5) {
@@ -9409,10 +9409,10 @@ write_bytes_flash():
     return (
       nvm_ctrl_change(0x02)   /* NVM_V6_CMD_FLWR */
       && UPDI::send_bytes_block_slow(_dwAddr, _wLength)
-<<<<<<< HEAD
     2fec:	91 f6       	brne	.-92     	; 0x2f92 <NVM::V6::write_memory()+0x58>
     2fee:	0e 94 0b 0d 	call	0x1a16	; 0x1a16 <NVM::V6::write_eeprom(unsigned long, unsigned int) [clone .part.5]>
     2ff2:	ac cf       	rjmp	.-168    	; 0x2f4c <NVM::V6::write_memory()+0x12>
+write_memory():
     2ff4:	80 3b       	cpi	r24, 0xB0	; 176
     2ff6:	29 f5       	brne	.+74     	; 0x3042 <NVM::V6::write_memory()+0x108>
     2ff8:	80 e8       	ldi	r24, 0x80	; 128
@@ -9426,10 +9426,10 @@ write_words_flash():
     3002:	c7 01       	movw	r24, r14
     3004:	b6 01       	movw	r22, r12
     3006:	0e 94 30 0b 	call	0x1660	; 0x1660 <SYS::is_boundary_flash_page(unsigned long)>
-=======
-    2f2a:	0e 94 c9 08 	call	0x1192	; 0x1192 <UPDI::send_bytes_block_slow(unsigned long, unsigned int)>
-    2f2e:	88 23       	and	r24, r24
-    2f30:	b1 f2       	breq	.-84     	; 0x2ede <NVM::V6::write_memory()+0x58>
+/Users/askn/Develop/UPDI4AVR-USB/src/nvmv6.cpp:175
+    else if (m_type == 0xC0 || m_type == 0xC5) {
+      /* MTYPE_FLASH (alias) */
+      /* MTYPE_USERSIG (USERROW, BOOTROW) */
       return write_bytes_flash(_dwAddr, _wLength);
     }
     else if (m_type == 0xB0) {
@@ -9814,9 +9814,15 @@ void delay_micros (uint32_t _us) {
     31ae:	28 0f       	add	r18, r24
     31b0:	20 93 20 0a 	sts	0x0A20, r18	; 0x800a20 <__TEXT_REGION_LENGTH__+0x7f0a20>
 /Users/askn/Develop/UPDI4AVR-USB/src/isp.cpp:310
+        _ret >>= 4;
         _period = TCA_SPLIT_ENABLE_bm | TCA_SPLIT_CLKSEL_DIV256_gc;
     31b4:	20 93 26 0a 	sts	0x0A26, r18	; 0x800a26 <__TEXT_REGION_LENGTH__+0x7f0a26>
-=======
+/Users/askn/Develop/UPDI4AVR-USB/src/isp.cpp:316
+        if (_ret >> 8) _ret = 255;
+      }
+    }
+
+    /* TCA0_WO0 setup */
     TCA0_SPLIT_CTRLA = 0;
     31b8:	90 93 00 0a 	sts	0x0A00, r25	; 0x800a00 <__TEXT_REGION_LENGTH__+0x7f0a00>
 /Users/askn/Develop/UPDI4AVR-USB/src/isp.cpp:317
@@ -9938,17 +9944,17 @@ static __inline__ __attribute__((__always_inline__)) void delay_millis (uint32_t
 void delay_micros (uint32_t _us) {
   if (F_CPU >= 1000000L) {
     __builtin_avr_delay_cycles((F_CPU / 1000000L) * _us);
-<<<<<<< HEAD
     3240:	91 50       	subi	r25, 0x01	; 1
     3242:	20 40       	sbci	r18, 0x00	; 0
     3244:	80 40       	sbci	r24, 0x00	; 0
     3246:	e1 f7       	brne	.-8      	; 0x3240 <ISP::connect()+0xea>
+    3248:	00 c0       	rjmp	.+0      	; 0x324a <ISP::connect()+0xf4>
     324a:	00 00       	nop
-=======
-    35b2:	91 50       	subi	r25, 0x01	; 1
-    35b4:	20 40       	sbci	r18, 0x00	; 0
-    35b6:	80 40       	sbci	r24, 0x00	; 0
-    35b8:	e1 f7       	brne	.-8      	; 0x35b2 <ISP::connect()+0xec>
+connect():
+/Users/askn/Develop/UPDI4AVR-USB/src/isp.cpp:329
+
+      /* Pulse must be minimum 2 target CPU clock cycles
+        so 100 usec is ok for CPU speeds above 20 KHz */
       SYS::delay_800us();
       pinLogicPull(PIN_PGM_MRST);
     324c:	89 e4       	ldi	r24, 0x49	; 73
@@ -13330,7 +13336,11 @@ write_eeprom():
     uint8_t _verify   = packet.out.data[8]; /* P2 */
     uint8_t _mask     = _length - 1;
     42ae:	8f ef       	ldi	r24, 0xFF	; 255
+/Users/askn/Develop/UPDI4AVR-USB/src/isp.cpp:252
     D1PRINTF(" M=$%04X, L=%d\r\n", _addr, _length);
+    if (bit_is_set(_type, 0)) {
+      /* page type */
+      if (_delay < 4) _delay = 4;
       for (size_t _index = 9; _index < _length + 9;) {
     42b0:	a8 1a       	sub	r10, r24
     42b2:	b8 0a       	sbc	r11, r24
@@ -18261,7 +18271,7 @@ jtag_scope_general():
     5a74:	10 93 8a 63 	sts	0x638A, r17	; 0x80638a <_jtag_vpow>
 /Users/askn/Develop/UPDI4AVR-USB/src/jtag.cpp:253
       _xclk = ISP_CLK;
-    5a78:	88 ec       	ldi	r24, 0xC8	; 200
+    5a78:	8a ef       	ldi	r24, 0xFA	; 250
     5a7a:	90 e0       	ldi	r25, 0x00	; 0
     5a7c:	80 93 b9 63 	sts	0x63B9, r24	; 0x8063b9 <_xclk>
     5a80:	90 93 ba 63 	sts	0x63BA, r25	; 0x8063ba <_xclk+0x1>
@@ -19217,10 +19227,17 @@ jtag_scope_xmega():
       _rspsize = Timeout::command(&write_memory, &timeout_fallback);
     }
     packet.in.res = _rspsize ? 0x80 : 0xA0;     /* RSP3_OK : RSP3_FAILED */
+    5f80:	00 97       	sbiw	r24, 0x00	; 0
     5f82:	09 f4       	brne	.+2      	; 0x5f86 <main+0x14ee>
     5f84:	bb c0       	rjmp	.+374    	; 0x60fc <main+0x1664>
     5f86:	3f c0       	rjmp	.+126    	; 0x6006 <main+0x156e>
 main():
+/Users/askn/Develop/UPDI4AVR-USB/src/updi.cpp:487
+  }
+
+  uint8_t sign_off (void) {
+    uint8_t _rsp = 1;
+    if (PGCONF) {
       _rsp = bit_is_set(PGCONF, PGCONF_PGIA_bp) ? Timeout::command(&disconnect) : 1;
     5f88:	01 e0       	ldi	r16, 0x01	; 1
     5f8a:	df cf       	rjmp	.-66     	; 0x5f4a <main+0x14b2>
@@ -19316,9 +19333,15 @@ main():
       /* There is nothing to do. */
       /* The actual termination process is delayed until CMD3_SIGN_OFF. */
       _rspsize = 1;
+    6002:	81 e0       	ldi	r24, 0x01	; 1
     6004:	90 e0       	ldi	r25, 0x00	; 0
 /Users/askn/Develop/UPDI4AVR-USB/src/pdi.cpp:449
     else if (_cmd == 0x23) {        /* CMD3_WRITE_MEMORY */
+      D1PRINTF(" PDI_WRITE=%02X:%08lX:%04X\r\n", packet.out.bMType,
+        packet.out.dwAddr, (size_t)packet.out.dwLength);
+      _rspsize = Timeout::command(&write_memory, &timeout_fallback);
+    }
+    packet.in.res = _rspsize ? 0x80 : 0xA0;     /* RSP3_OK : RSP3_FAILED */
     6006:	20 e8       	ldi	r18, 0x80	; 128
     6008:	30 e0       	ldi	r19, 0x00	; 0
     600a:	e5 c0       	rjmp	.+458    	; 0x61d6 <main+0x173e>
@@ -19592,6 +19615,7 @@ jtag_scope_avr_core():
     618c:	09 f0       	breq	.+2      	; 0x6190 <main+0x16f8>
     618e:	00 c1       	rjmp	.+512    	; 0x6390 <main+0x18f8>
 jtag_scope_xmega():
+/Users/askn/Develop/UPDI4AVR-USB/src/pdi.cpp:408
   }
 
   size_t jtag_scope_xmega (void) {
