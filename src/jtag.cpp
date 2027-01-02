@@ -204,9 +204,9 @@ namespace JTAG {
       packet.in.res = 0x80;         /* RSP3_OK */
       if (_section == 1 && _index == 0x20) {  /* PARM3_VTARGET */
         /* Called with `-xvtarget=<dbl>` SET_VADJUST */
-        uint16_t _wv = packet.out.wValue;
-        D1PRINTF(" VTG=%u\r\n", _wv);
+        D1PRINTF(" VTG=%u\r\n", packet.out.wValue);
   #ifdef CONFIG_HVC_ENABLE
+        uint16_t _wv = packet.out.wValue;
         if (_wv >= 61000) {
           bit_set(PGCONF, PGCONF_HVEN_bp);
           pinLogicOpen(PIN_PGM_TDAT);
