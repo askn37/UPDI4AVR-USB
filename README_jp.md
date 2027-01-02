@@ -14,7 +14,7 @@
 
 ### Recent Features
 
-3.72.53 (26/12/29)
+3.72.58 (26/12/29)
 - HV制御可能 CNANO拡張ボード MCX2717 に対応（hex/variants）
 - `-x vtarg=<dbl>` による HV回路試験に対応。
 
