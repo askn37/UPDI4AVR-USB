@@ -246,6 +246,7 @@ namespace TPI {
       /* External Reset : Activation High-Voltage mode */
       pinLogicOpen(PIN_PGM_TRST);
       SYS::hvc_enable();
+      SYS::delay_2500us();
       digitalWriteMacro(PIN_HVC_SELECT2, HIGH);
       D1PRINTF("<HVEN>");
       bit_set(PGCONF, PGCONF_HVEN_bp);
@@ -253,7 +254,7 @@ namespace TPI {
   #endif
 
     /* Required rest time after PoR, 32-128 ms */
-    SYS::delay_125ms();
+    Timeout::delay_rtc_millis(125);
 
     /*** Activate clock ***/
     USART::change_tpi();
@@ -313,7 +314,7 @@ namespace TPI {
     if (bit_is_set(PGCONF, PGCONF_HVEN_bp)) {
       SYS::hvc_leave();
       digitalWriteMacro(PIN_HVC_SELECT2, LOW);
-      bit_clear(PGCONF, PGCONF_HVEN_bp);
+      pinLogicPull(PIN_PGM_TRST);
       D1PRINTF("<HVC:OFF>\r\n");
     }
   #endif
@@ -351,7 +352,13 @@ namespace TPI {
     uint8_t _cmd    = packet.out.cmd;
     if (_cmd == 0x01) {             /* XPRG_CMD_ENTER_PROGMODE */
       D1PRINTF(" TPI_ENTER_PROGMODE\r\n");
+      SYS::clear_falling();
+    #ifdef PIN_PGM_VSENSE
+      SYS::setup_adc_ext();
+      _vtarget = SYS::get_vdd_ext();
+    #else
       _vtarget = SYS::get_vdd();
+    #endif
       D1PRINTF(" VTARGET=%d\r\n", _vtarget);
       _jtag_arch = 0;
       _rspsize = Timeout::command(&connect);

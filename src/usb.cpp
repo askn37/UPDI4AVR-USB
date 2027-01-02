@@ -150,7 +150,7 @@ namespace USB {
     bit_clear(USB0_CTRLB, USB_ATTACH_bp);
     bit_clear(GPCONF, GPCONF_USB_bp);
     wdt_reset();
-    SYS::delay_125ms();
+    Timeout::delay_rtc_millis(125);
     USB0_CTRLA = 0;
   }
 

@@ -357,7 +357,17 @@ namespace ISP {
     if (bit_is_clear(PGCONF, PGCONF_PGIF_bp)) {
       _base_addr = 0;
       USART::setup();
-      SYS::extclk_enable();
+    #ifdef CONFIG_PGM_EXCLK_ENABLE
+      /*
+       * If CONFIG_PGM_EXCLK_ENABLE is enabled,
+       * pressing and holding the SW0 button before program execution will enable the
+       * PA6 external clock output. At the same time, control of LED0 will be disabled.
+       */
+      if (bit_is_set(GPCONF, GPCONF_HLD_bp)) {
+        SYS::extclk_enable();
+        bit_set(PGCONF, PGCONF_HVEN_bp);
+      }
+    #endif
 
       /* Change the necessary port settings. */
       portRegister(PIN_PGM_MRST).DIRCLR = SPI_INPUT;
@@ -365,11 +375,17 @@ namespace ISP {
       portRegister(PIN_PGM_MRST).DIRSET = SPI_OUTPUT;
 
       PGCONF = PGCONF_PGIF_bm;
+      SYS::clear_falling();
     }
   }
 
   size_t sign_off (void) {
     if (PGCONF) {
+    #ifdef CONFIG_PGM_EXCLK_ENABLE
+      if (bit_is_set(PGCONF, PGCONF_HVEN_bp)) SYS::extclk_disable();
+      bit_clear(PGCONF, PGCONF_HVEN_bp);
+    #endif
+
       /* TCA0_WO0 reset */
       TCA0_SPLIT_CTRLA = 0;
       TCA0_SPLIT_CTRLA = TCA_SPLIT_ENABLE_bm | TCA_SPLIT_CLKSEL_DIV1024_gc;
@@ -377,7 +393,6 @@ namespace ISP {
       portRegister(PIN_PGM_TRST).OUTCLR = SPI_OUTPUT | SPI_INPUT;
       portRegister(PIN_PGM_TRST).DIRCLR = SPI_OUTPUT | SPI_INPUT;
 
-      SYS::extclk_disable();
       SYS::power_reset();
       PGCONF = 0;
       USART::setup();

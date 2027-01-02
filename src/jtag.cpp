@@ -119,8 +119,7 @@ namespace JTAG {
       D1PRINTHEX(&EP_MEM.dap_data, EP_MEM.dap_data[1] + 1, ':');
     }
     else if (_cmd == 0x02) {        /* DAP_CMD_CONNECT */
-      /* EP_MEM.dap_data[1] == CONN_TYPE */
-      /* Here, the response is returned without processing. */
+      EP_MEM.dap_data[1] = 1;
       D1PRINTF("-CONNECT\r\n");
     }
     else if (_cmd == 0x01           /* DAP_CMD_HOSTSTATUS */
@@ -175,7 +174,18 @@ namespace JTAG {
       else if (_section == 1) {     /* SET_GET_CTXT_PHYSICAL */
         if (_index == 0 || _index == 0x20) {  /* PARM3_VTARGET */
           /* Called with `-xvtarget` HAS_VTARG_READ */
+        #ifdef PIN_PGM_VSENSE
+          if (_jtag_arch == 3) {
+            SYS::setup_adc();
+            _vtarget = SYS::get_vdd();
+          }
+          else {
+            SYS::setup_adc_ext();
+            _vtarget = SYS::get_vdd_ext();
+          }
+        #else
           _vtarget = SYS::get_vdd();
+        #endif
           D1PRINTF(" VTG=%d\r\n", _vtarget);
           packet.in.wValue = _vtarget;
         }
@@ -188,10 +198,53 @@ namespace JTAG {
       packet.in.res = 0x284;        /* RSP3_DATA */
       _rspsize = _length + 2;
     }
+    else if (_cmd == 0x01) {        /* CMD3_SET_PARAMETER */
+      D1PRINTF(",S=%02X,I=%02X,L=%02X\r\n", _section, _index, _length);
+      D1PRINTF(" GEN_SET_PARAM\r\n");
+      packet.in.res = 0x80;         /* RSP3_OK */
+      if (_section == 1 && _index == 0x20) {  /* PARM3_VTARGET */
+        /* Called with `-xvtarget=<dbl>` SET_VADJUST */
+        D1PRINTF(" VTG=%u\r\n", packet.out.wValue);
+  #ifdef CONFIG_HVC_ENABLE
+        uint16_t _wv = packet.out.wValue;
+        if (_wv >= 61000) {
+          bit_set(PGCONF, PGCONF_HVEN_bp);
+          pinLogicOpen(PIN_PGM_TDAT);
+          pinLogicOpen(PIN_PGM_TRST);
+          SYS::hvc_enable();
+          if (_wv == 61000) {
+            digitalWriteMacro(PIN_HVC_SELECT1, HIGH);
+            D1PRINTF("<HVEN:1:12V>");
+          }
+          else if (_wv == 62000) {
+            digitalWriteMacro(PIN_HVC_SELECT2, HIGH);
+            D1PRINTF("<HVEN:2:12V>");
+          }
+          else if (_wv == 63000) {
+            digitalWriteMacro(PIN_HVC_SELECT3, HIGH);
+            D1PRINTF("<HVEN:3:7V5>");
+          }
+          Timeout::delay_rtc_millis(5000);
+          SYS::reboot();
+        }
+  #endif
+      }
+    }
     else if (_cmd == 0x10) {        /* CMD3_SIGN_ON */
       D1PRINTF(" GEN_SIGN_ON\r\n");
       PGCONF = 0;
+    #ifdef PIN_PGM_VSENSE
+      if (_jtag_arch == 3) {
+        SYS::setup_adc();
+        _vtarget = SYS::get_vdd();
+      }
+      else {
+        SYS::setup_adc_ext();
+        _vtarget = SYS::get_vdd_ext();
+      }
+    #else
       _vtarget = SYS::get_vdd();
+    #endif
       D1PRINTF(" VTG=%d\r\n", _vtarget);
       _jtag_hvctrl = 0;
       _jtag_unlock = 0;   /* This is not used. */

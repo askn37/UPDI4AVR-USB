@@ -14,6 +14,11 @@
 
 ### Recent Features
 
+3.72.58 (27/01/02)
+- HV制御可能 CNANO拡張ボード MCX2717 に対応（hex/variants）
+- (HV制御有効時) `-x vtarg=<dbl>` による HV回路試験に対応。
+- (ISP) PA6外部クロック出力は LED制御と排他になるため "SWを押しながら実行する" ように変更。
+
 1.35.57 (26/12/07)
 - EDBGパーサ改善
 - ISPピン配置設定修正 (MISOとMOSIが逆!)
@@ -127,7 +132,7 @@ AVR-ICSP MIL/6Pコネクタに変換するには、以下の信号配列を推�
 仮に、`AVR64DU28`を対象デバイスとした場合、最低限の接続テストは以下のコマンドラインで可能だ。
 
 ```sh
-avrdude -P usb:04d8:0b15 -c pickit4_updi -p avr64du28 -v -Usib:r:-:r
+avrdude -P usb:04d8:0b15 -c atmelice -p avr64du28 -v -U sib:r:-:r
 ```
 
 > [!TIP]
@@ -146,7 +151,7 @@ Using programmer      : pickit4_updi
 AVR part              : AVR64DU28
 Programming modes     : SPM, UPDI
 Programmer type       : JTAGICE3_UPDI
-Description           : MPLAB(R) PICkit 4 in UPDI mode
+Description           : Atmel-ICE in UPDI mode
 ICE HW version        : 0
 ICE FW version        : 1.35 (rel. 56)
 Serial number         : A1CE********
@@ -176,7 +181,7 @@ TPI制御の場合、対象デバイスに必須の配線は "VCC" "GND" "TDAT" 
 仮に、`ATiny10`を対象デバイスとした場合、最低限の接続テストは以下のコマンドラインで可能だ。
 
 ```sh
-avrdude -P usb:04d8:0b15 -c pickit4_tpi -v -p t10 -U flash:r:-:I
+avrdude -P usb:04d8:0b15 -c atmelice -v -p t10 -U flash:r:-:I
 ```
 
 ```console
@@ -191,7 +196,7 @@ Using programmer      : pickit4_tpi
 AVR part              : ATtiny10
 Programming modes     : TPI
 Programmer type       : JTAGICE3_TPI
-Description           : MPLAB(R) PICkit 4 in TPI mode
+Description           : Atmel-ICE in TPI mode
 ICE HW version        : 0
 ICE FW version        : 1.35 (rel. 56)
 Serial number         : A1CE********
@@ -247,7 +252,7 @@ Changing target voltage from 3.30 to 3.30V
 <img src="https://askn37.github.io/svg/AVR-ICSP-M6P-PDI.drawio.svg" width="240">
 
 ```sh
-avrdude -P usb:04d8:0b15 -c pickit4_pdi -p x128a4u -v -U prodsig:r:-:I
+avrdude -P usb:04d8:0b15 -c atmeiice -p x128a4u -v -U prodsig:r:-:I
 ```
 
 ```console
@@ -262,7 +267,7 @@ Using programmer      : pickit4_pdi
 AVR part              : ATxmega128A4U
 Programming modes     : SPM, PDI
 Programmer type       : JTAGICE3_PDI
-Description           : MPLAB(R) PICkit 4 in PDI mode
+Description           : Atmel-ICE in PDI mode
 ICE HW version        : 0
 ICE FW version        : 1.35 (rel. 56)
 Serial number         : A1CE********
@@ -306,15 +311,15 @@ Avrdude done.  Thank you.
 ISP方式の配線は以下に示す通り、"VCC" "GND" "MOSI" "MISO" "SCK" "RESET" の 6本が必要だ。使用するピン符号と、ICSP-6Pコネクタとの配線は、UPDI/TPI と全く同じである。つまり MISO と SCKは、それぞれ TxDと RxD になるよう、主に SoftwareSerial ライブラリで設定するならば（あるいは配線をブリッジしてしまえば）VCP-UART通信が可能だ。
 
 > [!TIP]
-> **1.35.53**以降、PA6に XTAL1/CLKI用の外部クロック（既定値は 2Mhz）が出力可能に機能拡張された。これによって LFUSEの動作クロック設定間違いによる brick は救済できる。
+> **1.35.53**以降、PA6に XTAL1/CLKI用の外部クロック（既定値は 2Mhz）が出力可能に機能拡張された。これによって LFUSEの動作クロック設定間違いによる brick は救済できる。ただし **1.35.58**以降は（LED制御と干渉するため）"SWを押しながら実行" しなければ外部クロック出力は有効にならない。
 
 <img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_5879.jpg" width="400"> <img src="https://askn37.github.io/product/UPDI4AVR/images/U4AU_ISP.drawio.svg" width="400">
 <img src="https://askn37.github.io/svg/AVR-ICSP-M6P-ISP.drawio.svg" width="240">
 
-書込器選択IDには、`pickit4_isp`、`xplainedmini`、`atmelice_isp`、`snap_isp` 等が利用できる。
+書込器選択IDには、`pickit4_isp`、`xplainedmini`、`atmelice`、`snap_isp` 等が利用できる。
 
 ```sh
-avrdude -P usb:04d8:0b15 -c pickit4_isp -p m328p -v -U prodsig:r:-:I
+avrdude -P usb:04d8:0b15 -c atmelice -p m328p -v -U prodsig:r:-:I
 ```
 
 > [!TIP]
@@ -340,9 +345,16 @@ LED0は、状況によって幾つかの表情を見せる。
 現在、2種の試作が進行している。
 
 - FRISK（キャンディ）ケースサイズのオールインワンモデル。UPDI4AVR-USB の標準設計。
-- "AVR64DU32 Curiosity Nano" をドーターボードとして装着する専用拡張ボードモデル。
+  - MZU2410: UPDI/TPI/ISP 対応。5V/3.3V出力付。UPDI/TPI はHV制御可能。
 
-<img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_3871.jpeg" width="400"> <img src="https://askn37.github.io/product/UPDI4AVR/images/U4AU_VIEW_MZU2410A.drawio.svg" width="400">
+  <img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_3871.jpeg" width="400"> <img src="https://askn37.github.io/product/UPDI4AVR/images/U4AU_VIEW_MZU2410A.drawio.svg" width="400">
+
+- "AVR64DU32 Curiosity Nano" をドーターボードとして装着する専用拡張ボードモデル。
+  - MCX2717: UPDI/TPI/PDI/ISP 対応。5V/3.3V出力付。UPDI/TPI はHV制御可能。PDIには専用コネクタで対応。
+  - CNANOは常時 vtarg=3.3V設定で運用する。3.3V出力は内蔵LDOを使うため、最大電流は 10mA程度が上限。
+  - 設計自体は debugWIRE(HV) にも対応可能。
+
+  <img src="https://askn37.github.io/product/UPDI4AVR/images/IMG_6098.JPG" width="400">
 
 HV制御を有効にするには、2種の方法がある。
 
@@ -352,6 +364,12 @@ HV制御を有効にするには、2種の方法がある。
 
 > [!TIP]
 > PDIデバイスには、HV制御が必要な製品は存在しない。
+
+> [!NOTE]
+> `hex/variants`フォルダには、Arduino CLIで使用可能な Makefileが含まれている。これを使用して、プリセットのHALプロファイルに対応する Hexファイルと Fuseファイルを生成できる。<br/>
+> <br/>
+> `hex/updi4avr-usb`フォルダには、Curiosity Nano用のプリコンパイル済みHexファイルが含まれている。<br/>
+> `hex/test-blink`フォルダには、対象デバイス上での「点滅」テスト用の Hexファイルとソースコードが含まれている。
 
 ## Build and installation
 
@@ -468,35 +486,42 @@ avrdude -c pkobn -p avr64du32 -U eeprom:w:0xEB,0x03,0x77,0x21:m
 
 以下は VID:PID と、対応する代表的な 書込器ID の対応である。この他にも多数の使用可能な組み合わせがある。
 
-|VID:PID|Programer|Vender|w:hex|Comment|
-|---|---|:---|:---|:---|
-|04D8:0B15|以下の任意         |MCPH|0xd8,0x4,0x15,0xb|既定値
-|         |                 |    |0xff,0xff,0xff,0ff|上記の規定値に戻す
-|03EB:2177|pickit4_updi     |ATML|0xeb,0x03,0x77,0x21|`-x hvupdi`使用可能
-|         |pickit4_tpi
-|         |pickit4_pdi
-|         |pickit4_isp
-|03EB:2178|↑                |↑   |0xeb,0x03,0x78,0x21
-|03EB:2179|↑                |↑   |0xeb,0x03,0x79,0x21
-|03EB:2141|atmelice_isp     |ATML|0xeb,0x3,0x41,0x21|Atmel JTAG3ICE (Arduino IDE/AVR対応)
-|         |atmelice_updi
-|         |atmelice_tpi
-|         |atmelice_pdi
-|03EB:2145|xplainedmini_updi|ATML|0xeb,0x3,0x45,0x21|Atmel XPlained mini (Arduino IDE/MKR対応)
-|         |xplainedmini_tpi |    |                  |これらは`-x vtarg_switch`使用可能
-|         |xplainedmini_isp
-|         |xplainedmini     |    |                  |以上の自動選択
-|03EB:2175|pkobn_updi       |ATML|0xeb,0x3,0x75,0x21|Microchip Curiosity nano
-|         |pkobn            |    |                  |pkobn_updiの別名
-|03EB:217F|snap_updi        |ATML|0xeb,0x3,0x7f,0x21|MPLAB(R) SNAP
-|         |snap_tpi
-|         |snap_pdi
-|         |snap_isp
-|03EB:2180|↑                |↑　 |0xeb,0x3,0x80,0x21|↑
-|03EB:2181|↑                |↑　 |0xeb,0x3,0x81,0x21|↑
+| VID:PID   | Programer         | Vender | w:hex               | Comment                                   |
+| --------- | ----------------- | :----- | :------------------ | :---------------------------------------- |
+| 04D8:0B15 | 以下の任意        | MCPH   | 0xd8,0x4,0x15,0xb   | 既定値                                    |
+|           |                   |        | 0xff,0xff,0xff,0ff  | 上記の規定値に戻す                        |
+| 03EB:2110 | jtag3             | ATML   | 0xeb,0x03,0x10,0x21 | UPDI/PDI/ISPを自動選択                    |
+| 03EB:2140 | ↑                 | ↑      | 0xeb,0x03,0x40,0x21 |                                           |
+| 03EB:2177 | pickit4_updi      | ATML   | 0xeb,0x03,0x77,0x21 | `-x hvupdi`使用可能                       |
+|           | pickit4_tpi       |        |                     |                                           |
+|           | pickit4_pdi       |        |                     |                                           |
+|           | pickit4_isp       |        |                     |                                           |
+| 03EB:2178 | ↑                 | ↑      | 0xeb,0x03,0x78,0x21 |                                           |
+| 03EB:2179 | ↑                 | ↑      | 0xeb,0x03,0x79,0x21 |                                           |
+| 03EB:2141 | atmelice_isp      | ATML   | 0xeb,0x3,0x41,0x21  | Atmel JTAG3ICE (Arduino IDE/AVR対応)      |
+|           | atmelice_updi     |        |                     |                                           |
+|           | atmelice_tpi      |        |                     |                                           |
+|           | atmelice_pdi      |        |                     |                                           |
+|           | atmelice          |        |                     | 以上の自動選択（おすすめ）                |
+| 03EB:2145 | xplainedmini_updi | ATML   | 0xeb,0x3,0x45,0x21  | Atmel XPlained mini (Arduino IDE/MKR対応) |
+|           | xplainedmini_tpi  |        |                     | これらは`-x vtarg_switch`使用可能         |
+|           | xplainedmini_isp  |        |                     |                                           |
+|           | xplainedmini      |        |                     | 以上の自動選択                            |
+| 03EB:2175 | pkobn_updi        | ATML   | 0xeb,0x3,0x75,0x21  | Microchip Curiosity nano                  |
+|           |                   |        |                     | `-x vtarg=<dbl>`使用可能                  |
+|           | pkobn             |        |                     | pkobn_updiの別名                          |
+| 03EB:217F | snap_updi         | ATML   | 0xeb,0x3,0x7f,0x21  | MPLAB(R) SNAP                             |
+|           | snap_tpi          |        |                     |                                           |
+|           | snap_pdi          |        |                     |                                           |
+|           | snap_isp          |        |                     |                                           |
+| 03EB:2180 | ↑                 | ↑      | 0xeb,0x3,0x80,0x21  | ↑                                         |
+| 03EB:2181 | ↑                 | ↑      | 0xeb,0x3,0x81,0x21  | ↑                                         |
 
 > [!TIP]
 > `pickit4_updi`を選ぶと、`-x hvupdi`で高電圧UPDI書き換えができる。また`xplainedmini_*`を選ぶと、`-x vtarg_switch=[1,0]`で（対応する外部回路を用意していれば）ターゲットデバイス電源のオン／オフができる。
+
+> [!TIP]
+> euboot が有効な構成では、euboot によって FW と EEPROM の更新ができる。CNANO 以外でおすすめ。
 
 > [!NOTE]
 > `hex/vidpid-eeprom`フォルダには、いくつかの VID:PID定義済 EEPROM Hexファイルが用意されている。

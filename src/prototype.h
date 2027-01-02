@@ -44,7 +44,7 @@
 
 /*** LED Timer configuration ***/
 #define TM_VCPBL ((F_CPU / 1024) / 16 - 1)
-#define HVC_CLK  5000000L
+#define HVC_CLK  2000000L
 
 /*** Debug UART macro symbol ***/
 #undef Serial
@@ -538,10 +538,15 @@ namespace SYS {
   void power_reset (bool _off = true, bool _on = true);
   void reset_enter (void);
   void reset_leave (void);
+  void clear_falling (void);
   void reboot (void);
   bool is_boundary_flash_page (uint32_t _dwAddr);
   void setup_adc (void);
   uint16_t get_vdd (void);
+#ifdef PIN_PGM_VSENSE
+  void setup_adc_ext (void);
+  uint16_t get_vdd_ext (void);
+#endif
   void hvc_enable (void);
   void hvc_leave (void);
   void delay_55us (void);
@@ -549,8 +554,6 @@ namespace SYS {
   void delay_800us (void);
   void delay_2500us (void);
   void delay_20ms (void);
-  void delay_40ms (void);
-  void delay_125ms (void);
 };
 
 namespace Timeout {

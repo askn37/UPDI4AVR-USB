@@ -55,6 +55,7 @@ namespace SYS {
     pinControlRegister(PIN_SYS_SW0)      = PORT_PULLUPEN_bm | PORT_ISC_FALLING_gc;
     pinControlRegister(PIN_SYS_LED0)     = PORT_INVEN_bm    | PORT_ISC_INPUT_DISABLE_gc;
     pinControlRegister(PIN_HVC_CHGPUMP1) = PORT_INVEN_bm    | PORT_ISC_INPUT_DISABLE_gc;
+    pinControlRegister(PIN_PGM_VPOWER)   = PORT_INVEN_bm    | PORT_ISC_INPUT_DISABLE_gc;
     /* LED0=PF2 on the Curiosity Nano board uses negative logic. */
     /* Assume that LED1=PF3 is positive logic. */
 
