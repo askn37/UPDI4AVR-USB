@@ -5612,24 +5612,11 @@ _ZN3ISP14read_fuse_byteEv():
     16aa:	17 96       	adiw	r26, 0x07	; 7
     16ac:	8c 93       	st	X, r24
     16ae:	17 97       	sbiw	r26, 0x07	; 7
-    16b0:	18 96       	adiw	r26, 0x08	; 8
     16b2:	1c 92       	st	X, r1
     16b4:	82 e0       	ldi	r24, 0x02	; 2
     16b6:	90 e0       	ldi	r25, 0x00	; 0
     16b8:	08 95       	ret
-
-000016ba <get_descriptor_copy_P.constprop.8>:
-get_descriptor_copy_P.constprop.8():
-    16ba:	cf 93       	push	r28
-    16bc:	df 93       	push	r29
-/Users/askn/Develop/UPDI4AVR-USB/src/isp.cpp:117
-    packet.in.isp.data[1] = 0;
-    16be:	9b 01       	movw	r18, r22
-    16c0:	d9 01       	movw	r26, r18
-/Users/askn/Develop/UPDI4AVR-USB/src/isp.cpp:119
-    return 2;
-  }
-    16c2:	11 96       	adiw	r26, 0x01	; 1
+=======
     16c4:	f9 01       	movw	r30, r18
     16c6:	54 91       	lpm	r21, Z
 /Users/askn/Library/Arduino15/packages/MultiX-Zinnia/hardware/modernAVR/0.4.13/libraries/modernAVR/src/USB/Utils.c:22
@@ -7889,13 +7876,13 @@ _ZN3NVM2V612write_memoryEv():
       && UPDI::send_bytes_block_slow(_dwAddr, _wLength)
       && (nvm_wait() & 0x73) == 0
       && nvm_ctrl_change(0x00)
+<<<<<<< HEAD
     1f6a:	91 f4       	brne	.+36     	; 0x1f90 <NVM::V6::write_memory()+0x72>
 write_eeprom():
     1f6c:	83 e1       	ldi	r24, 0x13	; 19
+    1f30:	d0 91 11 61 	lds	r29, 0x6111	; 0x806111 <packet+0xd>
+>>>>>>> main
 /Users/askn/Develop/UPDI4AVR-USB/src/nvmv6.cpp:90
-    D2PRINTF(" NVM_V6_FLWR=%06lX\r\n", _dwAddr);
-    return (
-      nvm_ctrl_change(0x02)   /* NVM_V6_CMD_FLWR */
       && UPDI::send_words_block(_dwAddr, _wLength)
       && (nvm_wait() & 0x73) == 0
       && nvm_ctrl_change(0x00)
@@ -8500,13 +8487,15 @@ void delay_millis (uint32_t _ms) {
     21d0:	ff cf       	rjmp	.-2      	; 0x21d0 <ISP::connect()+0xd6>
 /Users/askn/Develop/UPDI4AVR-USB/src/isp.cpp:336
 
-      /* Verification after reading. */
       if (_res[packet.out.data[6] - 1] == packet.out.data[5]) {
+<<<<<<< HEAD
     21d2:	83 e0       	ldi	r24, 0x03	; 3
-    21d4:	8f bb       	out	0x1f, r24	; 31
-    21d6:	81 e0       	ldi	r24, 0x01	; 1
-    21d8:	90 e0       	ldi	r25, 0x00	; 0
-    21da:	08 95       	ret
+    2492:	83 e0       	ldi	r24, 0x03	; 3
+    2494:	8f bb       	out	0x1f, r24	; 31
+    2496:	81 e0       	ldi	r24, 0x01	; 1
+    2498:	90 e0       	ldi	r25, 0x00	; 0
+    249a:	08 95       	ret
+>>>>>>> main
 
 000021dc <UPDI::connect()>:
 _ZN4UPDI7connectEv():

@@ -61,7 +61,7 @@
 
 #define UPDI_CLK 225
 #define PDI_CLK  2500
-#define ISP_CLK  200
+#define ISP_CLK  250
 
 
 /*

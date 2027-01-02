@@ -18,7 +18,7 @@ The conventional *USB4AVR* is designed to use a USB-serial conversion circuit, b
 - Compatible with HV controllable CNANO expansion board MCX2717 (hex/variants)
 - Supports high-voltage circuit testing using `-x vtarg=<dbl>`.
 
-3.72.52 (26/12/07)
+3.72.57 (26/12/07)
 - Improved EDBG parser
 - ISP pin assignment settings correction (MISO and MOSI are reversed!)
 
